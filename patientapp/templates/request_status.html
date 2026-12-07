@@ -1,0 +1,117 @@
+{% extends 'patientapp/patient_base.html' %}
+{% load static %}
+
+{% block patient_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <h3 class="text-primary mb-3"><i class="fa-solid fa-clipboard-list text-success me-2"></i>Transplant Request Tracking</h3>
+    <p class="text-muted small">Monitor the progress of your submitted transplant requests. Every request undergoes rigorous clinical assessment before placement in the active matched waiting queue.</p>
+    
+    <hr class="my-3">
+    
+    {% for req in requests %}
+        <div class="p-4 mb-4 rounded border border-light bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1 text-dark"><strong>{{ req.organ.name }} Request</strong></h5>
+                    <span class="text-muted small"><i class="fa-solid fa-hashtag me-1"></i>Request ID: LL-REQ-{{ req.id|stringformat:"04d" }}</span>
+                    <br>
+                    <small class="text-muted"><i class="fa-solid fa-hospital me-1"></i>{{ req.hospital.name }}</small>
+                </div>
+                
+                <div>
+                    {% if req.status == 'Pending' %}
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="fa-solid fa-spinner fa-spin me-1"></i> Under Screening</span>
+                    {% elif req.status == 'Approved' %}
+                        <span class="badge bg-success text-white px-3 py-2 fs-6"><i class="fa-solid fa-circle-check me-1"></i> Active Waiting Queue</span>
+                    {% elif req.status == 'Completed' %}
+                        <span class="badge bg-primary text-white px-3 py-2 fs-6"><i class="fa-solid fa-handshake me-1"></i> Completed</span>
+                    {% else %}
+                        <span class="badge bg-secondary text-white px-3 py-2 fs-6">{{ req.status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Horizontal Progress Timeline -->
+            <div class="row text-center mt-4 timeline-row">
+                <div class="col-md-3 timeline-step {% if req.status == 'Pending' or req.status == 'Approved' or req.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-file-signature"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Request Logged</strong>
+                    <span class="text-muted extra-small">{{ req.registered_at|date:"d M Y" }}</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if req.status == 'Approved' or req.status == 'Completed' %}completed{% elif req.status == 'Pending' %}active{% endif %}">
+                    <div class="step-icon mx-auto">
+                        {% if req.status == 'Pending' %}<i class="fa-solid fa-spinner fa-spin text-warning"></i>{% else %}<i class="fa-solid fa-stethoscope"></i>{% endif %}
+                    </div>
+                    <strong class="d-block mt-2 text-dark small">Medical Screening</strong>
+                    <span class="text-muted extra-small">Health check validation</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if req.status == 'Approved' or req.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-stamp"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Waiting List</strong>
+                    <span class="text-muted extra-small">Registry match active</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if req.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-heart-circle-check"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Transplant Done</strong>
+                    <span class="text-muted extra-small">Organ matched & completed</span>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-clipboard-list fa-3x text-muted opacity-30 mb-3"></i>
+            <p class="text-muted mb-3">No active organ transplant requests registered.</p>
+            <a href="{% url 'patient:request_organ' %}" class="btn btn-primary-custom"><i class="fa-solid fa-paper-plane me-2"></i> Submit Request</a>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+/* Custom horizontal progress timeline styling */
+.timeline-row {
+    position: relative;
+}
+.timeline-row::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 12.5%;
+    width: 75%;
+    height: 3px;
+    background-color: #dee2e6;
+    z-index: 1;
+}
+.timeline-step {
+    position: relative;
+    z-index: 2;
+}
+.step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 1.1rem;
+    transition: var(--transition-smooth);
+}
+.timeline-step.completed .step-icon {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: #fff;
+}
+.timeline-step.active .step-icon {
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+}
+.extra-small {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

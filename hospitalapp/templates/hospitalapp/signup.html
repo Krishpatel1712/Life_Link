@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink | Enroll Hospital</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .signup-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .brand-logo {
+            width: 70px;
+            height: 70px;
+            background: #eef3ff;
+            color: #0d6efd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 20px auto;
+        }
+
+        .btn-hospital {
+            background: #0d6efd;
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 12px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-hospital:hover {
+            background: #0b5ed7;
+            color: white;
+        }
+
+        .form-control-custom {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .form-control-custom:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        .section-header {
+            color: #0d6efd;
+            border-bottom: 2px solid #eef3ff;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-card">
+        <div class="text-center">
+            <div class="brand-logo">
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+            <h3 class="font-weight-bold" style="font-family: 'Outfit', sans-serif; color: #333;">Enroll Hospital Node</h3>
+            <p class="text-muted mb-4 small">Register your clinical transplant center to organize matching logs and lists.</p>
+        </div>
+
+        <!-- Message Alerts -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show py-2 px-3 small" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'hospital:signup' %}">
+            {% csrf_token %}
+            
+            <div class="section-header"><i class="fa-solid fa-lock me-2"></i> Account Credentials</div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label small text-muted">Staff Username</label>
+                    <input type="text" class="form-control form-control-custom" id="username" name="username" placeholder="E.g., city_hospital" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label small text-muted">Official Email Address</label>
+                    <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="staff@cityhospital.org" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label small text-muted">Password</label>
+                    <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_password" class="form-label small text-muted">Confirm Password</label>
+                    <input type="password" class="form-control form-control-custom" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="section-header"><i class="fa-solid fa-circle-info me-2"></i> Clinical Center Profile</div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="hospital_name" class="form-label small text-muted">Hospital Registered Name</label>
+                    <input type="text" class="form-control form-control-custom" id="hospital_name" name="hospital_name" placeholder="City General Multispeciality Hospital" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label small text-muted">Desk Contact Number</label>
+                    <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 99887 76655" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label for="city" class="form-label small text-muted">Operating City</label>
+                    <select class="form-select form-control-custom" id="city" name="city" required>
+                        <option value="" disabled selected>Select city...</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Ahmedabad">Ahmedabad</option>
+                        <option value="Vadodara">Vadodara</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4 text-start">
+                <label for="address" class="form-label small text-muted">Full Physical Address</label>
+                <textarea class="form-control form-control-custom" id="address" name="address" rows="3" placeholder="102, Medical Zone Road, Opp. Transit Terminal..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-hospital w-100 py-3 mb-2"><i class="fa-solid fa-building-circle-medical me-2"></i> Enroll Hospital Node</button>
+        </form>
+
+        <div class="border-top border-light pt-3 mt-3 text-center">
+            <p class="text-muted small mb-0">Already registered clinic? <a href="{% url 'hospital:login' %}" class="text-primary font-weight-bold text-decoration-none">Log In here</a></p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

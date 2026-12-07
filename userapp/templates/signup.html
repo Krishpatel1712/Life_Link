@@ -1,0 +1,89 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Register Hospital{% endblock %}
+
+{% block hero %}
+<!-- Keep signup page clean and compact -->
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center scroll-reveal">
+        <div class="col-md-8">
+            <div class="glass-card p-5 bg-white shadow-lg">
+                <div class="text-center mb-4">
+                    <div class="d-inline-block p-3 bg-success bg-opacity-10 rounded-circle text-success mb-3">
+                        <i class="fa-solid fa-square-plus fa-2x"></i>
+                    </div>
+                    <h3 class="mb-3 text-primary">Patient Registration</h3>
+                    <p class="text-muted">Register your account to access organ matching services and medical appointment tracking.</p>
+                </div>
+                
+                <form method="POST" action="{% url 'signup' %}">
+                    {% csrf_token %}
+                    <h5 class="text-success mb-3 border-bottom pb-2"><i class="fa-solid fa-lock text-primary me-2"></i> Account Credentials</h5>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control form-control-custom" id="username" name="username" placeholder="john_doe" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control form-control-custom" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-success mt-4 mb-3 border-bottom pb-2"><i class="fa-solid fa-user-check text-primary me-2"></i> Patient Personal Profile</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="hospital_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control form-control-custom" id="hospital_name" name="hospital_name" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="john@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 99887 76655" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">Operating City</label>
+                            <select class="form-select form-control-custom" id="city" name="city" required>
+                                <option value="" disabled selected>Select city...</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Ahmedabad">Ahmedabad</option>
+                                <option value="Vadodara">Vadodara</option>
+                                <option value="Pune">Pune</option>
+                                <option value="Chennai">Chennai</option>
+                                <option value="Hyderabad">Hyderabad</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="address" class="form-label">Full Physical Address</label>
+                        <textarea class="form-control form-control-custom" id="address" name="address" rows="3" placeholder="102, Medical Zone Road, Opp. Transit Terminal..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-2"><i class="fa-solid fa-user-plus me-2"></i> Register Account</button>
+                </form>
+                
+                <div class="text-center border-top border-light pt-3 mt-4">
+                    <p class="text-muted small mb-0">Already registered? <a href="{% url 'login' %}" class="text-primary font-weight-bold">Log In here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

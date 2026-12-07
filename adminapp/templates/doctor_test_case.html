@@ -1,0 +1,643 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Doctor / Hospital Test Case Entry & ML Validation | LifeLink Admin{% endblock %}
+
+{% block page_title %}
+<i class="fa-solid fa-microscope text-primary me-2"></i> Doctor / Hospital Test Case Entry & ML Validation
+{% endblock %}
+
+{% block content %}
+<style>
+/* Premium Dashboard Styling for Admin Doctor Test Case */
+.admin-card-hero {
+    background: linear-gradient(135deg, #0A4FA8 0%, #1565C0 50%, #23A6D5 100%);
+    color: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(10, 79, 168, 0.2);
+}
+
+.admin-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.admin-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.preset-btn {
+    font-weight: 600;
+    border-radius: 50rem;
+    padding: 0.4rem 1.1rem;
+    transition: all 0.25s ease;
+}
+
+.preset-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.metric-box {
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+}
+
+.metric-box:hover {
+    transform: translateY(-3px);
+}
+
+.bg-success-light {
+    background-color: #e8f5e9;
+    border: 1px solid #c8e6c9;
+}
+
+.bg-danger-light {
+    background-color: #ffebee;
+    border: 1px solid #ffcdd2;
+}
+
+.bg-primary-light {
+    background-color: #e3f2fd;
+    border: 1px solid #bbdefb;
+}
+
+.bg-info-light {
+    background-color: #e0f7fa;
+    border: 1px solid #b2ebf2;
+}
+
+.bg-warning-light {
+    background-color: #fff8e1;
+    border: 1px solid #ffecb3;
+}
+
+.bg-purple-light {
+    background-color: #f3e5f5;
+    border: 1px solid #ce93d8;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.3rem;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid #ced4da;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #1565C0;
+    box-shadow: 0 0 0 0.25rem rgba(21, 101, 192, 0.15);
+}
+
+.btn-submit-test {
+    background: linear-gradient(135deg, #0A4FA8 0%, #1565C0 100%);
+    border: none;
+    color: white;
+    font-weight: 700;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.btn-submit-test:hover {
+    background: linear-gradient(135deg, #083c80 0%, #0d47a1 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(10, 79, 168, 0.3);
+    color: white;
+}
+
+.table-custom th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.mini-metric {
+    text-align: center;
+    padding: 0.6rem 0.4rem;
+    border-radius: 10px;
+}
+
+.mini-metric .metric-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.mini-metric .metric-lbl {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+</style>
+
+<div class="container-fluid p-0">
+
+    <!-- ⚠ Medical Safety Warning Banner -->
+    <div class="alert alert-warning border-warning mb-4 d-flex align-items-start gap-3 rounded-4 shadow-sm" role="alert">
+        <i class="fa-solid fa-triangle-exclamation text-warning fs-3 mt-1"></i>
+        <div>
+            <h6 class="fw-bold mb-1 text-dark">⚠ Experimental — Not Medical Advice</h6>
+            <p class="mb-0 small text-dark">
+                {{ result.medical_disclaimer|default:"This model was trained on 100% SYNTHETIC (computer-generated) data and has NOT been clinically validated. Do NOT use these predictions as a substitute for professional medical judgment. Independent clinical validation on real patient data is required before any performance claims." }}
+            </p>
+            <span class="badge bg-warning text-dark mt-1"><i class="fa-solid fa-flask me-1"></i> Dataset: {{ result.data_type|default:"SYNTHETIC" }}</span>
+        </div>
+    </div>
+
+    <!-- Header Hero Banner -->
+    <div class="card admin-card-hero border-0 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold"><i class="fa-solid fa-shield-halved me-1"></i> Admin Clinical Portal</span>
+                        <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-bold"><i class="fa-solid fa-robot me-1"></i> RF Model Accuracy: {{ result.model_accuracy }}%</span>
+                    </div>
+                    <h2 class="fw-bold mb-2 display-6"><i class="fa-solid fa-user-md me-2"></i> Doctor / Hospital Clinical Test Case Entry</h2>
+                    <p class="mb-0 text-white-50 fs-6">
+                        Validate organ recipient & donor compatibility, 1-year graft survival probability, and MUCAI allocation scores directly in Admin Panel.
+                    </p>
+                </div>
+                <div>
+                    <a href="#testCaseTable" class="btn btn-light btn-lg fw-bold rounded-pill text-primary px-4 shadow-sm">
+                        <i class="fa-solid fa-database me-2"></i> View Saved DB Records
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Preset Selector Buttons for Live Demo -->
+    <div class="card admin-card mb-4">
+        <div class="card-body p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <i class="fa-solid fa-wand-magic-sparkles text-primary me-2 fs-5"></i>
+                <strong class="text-dark">Quick Live Demo Presets:</strong>
+                <span class="text-secondary small ms-1">Click to auto-fill clinical evaluation parameters</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-success preset-btn" onclick="loadValidPreset()">
+                    <i class="fa-solid fa-check-circle me-1"></i> 1. Valid Match (Dr. Patel / Apex)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger preset-btn" onclick="loadBloodIncompatPreset()">
+                    <i class="fa-solid fa-ban me-1"></i> 2. Incompatible Blood Group
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-warning text-dark preset-btn" onclick="loadIschemiaPreset()">
+                    <i class="fa-solid fa-clock me-1"></i> 3. Exceeded Cold Ischemia (50h)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Input Form -->
+        <div class="col-lg-5">
+            <div class="card admin-card h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                    <h4 class="fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-clipboard-user text-primary me-2"></i> Test Case Parameters
+                    </h4>
+                    <p class="text-muted small">Input clinical parameters to execute Random Forest & MUCAI validation</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{% url 'admin:doctor_test_case' %}" id="testCaseForm">
+                        {% csrf_token %}
+
+                        <!-- Evaluator Info -->
+                        <div class="bg-light p-3 rounded-3 mb-3 border border-light">
+                            <h6 class="fw-bold text-secondary mb-2"><i class="fa-solid fa-hospital-user me-1"></i> Evaluator Info</h6>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small">Doctor Name</label>
+                                    <input type="text" class="form-control form-control-sm" name="doctor_name" id="doctor_name" value="{{ test_data.doctor_name }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Hospital Name</label>
+                                    <input type="text" class="form-control form-control-sm" name="hospital_name" id="hospital_name" value="{{ test_data.hospital_name }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Patient Info -->
+                        <div class="bg-light p-3 rounded-3 mb-3 border border-light">
+                            <h6 class="fw-bold text-secondary mb-2"><i class="fa-solid fa-user-injured me-1"></i> Recipient (Patient) Parameters</h6>
+                            <div class="row g-2">
+                                <div class="col-md-7">
+                                    <label class="form-label small">Patient Name</label>
+                                    <input type="text" class="form-control form-control-sm" name="patient_name" id="patient_name" value="{{ test_data.patient_name }}" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small">Patient Age</label>
+                                    <input type="number" class="form-control form-control-sm" name="patient_age" id="patient_age" value="{{ test_data.patient_age }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Blood Group</label>
+                                    <select class="form-select form-select-sm" name="patient_blood_group" id="patient_blood_group" required>
+                                        <option value="O+" {% if test_data.patient_blood_group == "O+" %}selected{% endif %}>O+</option>
+                                        <option value="O-" {% if test_data.patient_blood_group == "O-" %}selected{% endif %}>O-</option>
+                                        <option value="A+" {% if test_data.patient_blood_group == "A+" %}selected{% endif %}>A+</option>
+                                        <option value="A-" {% if test_data.patient_blood_group == "A-" %}selected{% endif %}>A-</option>
+                                        <option value="B+" {% if test_data.patient_blood_group == "B+" %}selected{% endif %}>B+</option>
+                                        <option value="B-" {% if test_data.patient_blood_group == "B-" %}selected{% endif %}>B-</option>
+                                        <option value="AB+" {% if test_data.patient_blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                                        <option value="AB-" {% if test_data.patient_blood_group == "AB-" %}selected{% endif %}>AB-</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Organ Needed</label>
+                                    <select class="form-select form-select-sm" name="organ_needed" id="organ_needed" required>
+                                        <option value="Kidney" {% if test_data.organ_needed == "Kidney" %}selected{% endif %}>Kidney</option>
+                                        <option value="Liver" {% if test_data.organ_needed == "Liver" %}selected{% endif %}>Liver</option>
+                                        <option value="Heart" {% if test_data.organ_needed == "Heart" %}selected{% endif %}>Heart</option>
+                                        <option value="Lung" {% if test_data.organ_needed == "Lung" %}selected{% endif %}>Lung</option>
+                                        <option value="Pancreas" {% if test_data.organ_needed == "Pancreas" %}selected{% endif %}>Pancreas</option>
+                                        <option value="Cornea" {% if test_data.organ_needed == "Cornea" %}selected{% endif %}>Cornea</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">City</label>
+                                    <input type="text" class="form-control form-control-sm" name="patient_city" id="patient_city" value="{{ test_data.patient_city }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Condition</label>
+                                    <input type="text" class="form-control form-control-sm" name="medical_conditions" id="medical_conditions" value="{{ test_data.medical_conditions }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Donor Info -->
+                        <div class="bg-light p-3 rounded-3 mb-4 border border-light">
+                            <h6 class="fw-bold text-secondary mb-2"><i class="fa-solid fa-heart me-1"></i> Donor Parameters</h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Donor Age</label>
+                                    <input type="number" class="form-control form-control-sm" name="donor_age" id="donor_age" value="{{ test_data.donor_age }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Donor Blood</label>
+                                    <select class="form-select form-select-sm" name="donor_blood_group" id="donor_blood_group" required>
+                                        <option value="O-" {% if test_data.donor_blood_group == "O-" %}selected{% endif %}>O-</option>
+                                        <option value="O+" {% if test_data.donor_blood_group == "O+" %}selected{% endif %}>O+</option>
+                                        <option value="A+" {% if test_data.donor_blood_group == "A+" %}selected{% endif %}>A+</option>
+                                        <option value="A-" {% if test_data.donor_blood_group == "A-" %}selected{% endif %}>A-</option>
+                                        <option value="B+" {% if test_data.donor_blood_group == "B+" %}selected{% endif %}>B+</option>
+                                        <option value="B-" {% if test_data.donor_blood_group == "B-" %}selected{% endif %}>B-</option>
+                                        <option value="AB+" {% if test_data.donor_blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                                        <option value="AB-" {% if test_data.donor_blood_group == "AB-" %}selected{% endif %}>AB-</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Ischemia (Hrs)</label>
+                                    <input type="number" class="form-control form-control-sm" name="ischemia_hours" id="ischemia_hours" value="{{ test_data.ischemia_hours }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-submit-test btn-lg w-100 py-3 shadow-sm">
+                            <i class="fa-solid fa-square-check me-2"></i> Submit Test Case & Validate ML Model
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Results Dashboard -->
+        <div class="col-lg-7">
+            <div class="card admin-card h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">
+                            <i class="fa-solid fa-square-poll-vertical text-success me-2"></i> ML & MUCAI Validation Results
+                        </h4>
+                        <p class="text-muted small mb-0">Dynamic evaluation from trained Random Forest & Logistic Regression models</p>
+                    </div>
+                    {% if result.is_saved %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill fs-6"><i class="fa-solid fa-database me-1"></i> Saved to DB (#{{ result.saved_test_case.id }})</span>
+                    {% else %}
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill fs-6"><i class="fa-solid fa-eye me-1"></i> Live Evaluation Preview</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Primary Metrics Row -->
+                    <div class="row g-3 mb-3">
+
+                        <!-- 1. Random Forest Prediction -->
+                        <div class="col-md-6">
+                            <div class="metric-box {% if result.prediction_code == 1 %}bg-success-light{% else %}bg-danger-light{% endif %} h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="small text-uppercase fw-bold text-secondary">1. Prediction Status</span>
+                                    {% if result.prediction_code == 1 %}
+                                        <i class="fa-solid fa-circle-check text-success fs-4"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-triangle-exclamation text-danger fs-4"></i>
+                                    {% endif %}
+                                </div>
+                                <h4 class="fw-bold mb-1 {% if result.prediction_code == 1 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ result.rf_prediction }}
+                                </h4>
+                                <span class="badge {% if result.prediction_code == 1 %}bg-success{% else %}bg-danger{% endif %} text-white mt-1">
+                                    {{ result.confidence_label }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Confidence Percentage -->
+                        <div class="col-md-6">
+                            <div class="metric-box bg-purple-light h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="small text-uppercase fw-bold text-secondary">2. Prediction Confidence</span>
+                                    <i class="fa-solid fa-gauge-high fs-4" style="color:#7b1fa2;"></i>
+                                </div>
+                                <h4 class="fw-bold mb-1" style="color:#7b1fa2;">
+                                    {{ result.confidence_pct }}%
+                                </h4>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ result.confidence_pct }}%; background-color: #7b1fa2;"></div>
+                                </div>
+                                <small class="text-secondary d-block mt-1 fs-7">Based on Random Forest class probability</small>
+                            </div>
+                        </div>
+
+                        <!-- 3. 1-Year Survival Probability -->
+                        <div class="col-md-6">
+                            <div class="metric-box bg-primary-light h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="small text-uppercase fw-bold text-secondary">3. 1-Year Survival Probability</span>
+                                    <i class="fa-solid fa-heart-pulse text-primary fs-4"></i>
+                                </div>
+                                <h4 class="fw-bold text-primary mb-1">
+                                    {{ result.survival_probability }}%
+                                </h4>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ result.survival_probability }}%"></div>
+                                </div>
+                                <small class="text-secondary d-block mt-1 fs-7">Computed by {{ result.survival_model_name|default:"Logistic Regression" }} model (separate from RF)</small>
+                            </div>
+                        </div>
+
+                        <!-- 4. MUCAI Index Score -->
+                        <div class="col-md-6">
+                            <div class="metric-box bg-warning-light h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="small text-uppercase fw-bold text-secondary">4. MUCAI Index Score</span>
+                                    <i class="fa-solid fa-chart-pie text-warning fs-4"></i>
+                                </div>
+                                <h4 class="fw-bold text-dark mb-1">
+                                    {{ result.mucai_score }} / 100
+                                </h4>
+                                <div class="progress mt-2" style="height: 8px;">
+                                    <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ result.mucai_score }}%"></div>
+                                </div>
+                                <small class="text-dark d-block mt-1 fs-7">
+                                    Medical Urgency & Compatibility Allocation Index
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Evaluation Metrics Strip -->
+                    <div class="p-3 rounded-4 bg-info-light mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-uppercase fw-bold text-secondary"><i class="fa-solid fa-bullseye text-info me-1"></i> 5. RF Model Evaluation Metrics (Test Set)</span>
+                            <span class="badge bg-info text-white">Stratified 80/20 Split</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col">
+                                <div class="mini-metric bg-white rounded-3 shadow-sm">
+                                    <div class="metric-val text-info">{{ result.model_accuracy }}%</div>
+                                    <div class="metric-lbl text-secondary">Accuracy</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mini-metric bg-white rounded-3 shadow-sm">
+                                    <div class="metric-val text-info">{{ result.precision_pct }}%</div>
+                                    <div class="metric-lbl text-secondary">Precision</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mini-metric bg-white rounded-3 shadow-sm">
+                                    <div class="metric-val text-info">{{ result.recall_pct }}%</div>
+                                    <div class="metric-lbl text-secondary">Recall</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mini-metric bg-white rounded-3 shadow-sm">
+                                    <div class="metric-val text-info">{{ result.f1_score_pct }}%</div>
+                                    <div class="metric-lbl text-secondary">F1 Score</div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="mini-metric bg-white rounded-3 shadow-sm">
+                                    <div class="metric-val text-info">{{ result.roc_auc_pct }}%</div>
+                                    <div class="metric-lbl text-secondary">ROC-AUC</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MUCAI Breakdown -->
+                    {% if result.mucai_details.contributing_factors %}
+                    <div class="p-3 rounded-4 bg-light border mb-3">
+                        <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-list-check text-warning me-1"></i> MUCAI Score Breakdown</h6>
+                        <ul class="mb-0 text-secondary small">
+                            {% for factor in result.mucai_details.contributing_factors %}
+                            <li>{{ factor }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- 6. Hospital Matching -->
+                    <div class="p-3 rounded-4 bg-light border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-uppercase fw-bold text-secondary"><i class="fa-solid fa-hospital text-primary me-1"></i> 6. Hospital Matching Status</span>
+                            <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i> {{ result.hospital_match.status }}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:48px; height:48px; flex-shrink: 0;">
+                                <i class="fa-solid fa-building-circle-check fs-4"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">{{ result.hospital_match.target_hospital }} ({{ result.hospital_match.city }})</h5>
+                                <p class="text-muted small mb-0">Found {{ result.hospital_match.count }} matched transplant centers in {{ result.hospital_match.city }} ready for organ allocation.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. Saved in Database Status -->
+                    <div class="p-3 rounded-4 bg-dark text-white border">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fa-solid fa-server text-warning fs-3"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-warning">7. Test Case Saved in Database</h6>
+                                    <p class="text-white-50 small mb-0">
+                                        {% if result.is_saved %}
+                                            Record created in `DoctorTestCase` DB table (ID #{{ result.saved_test_case.id }} at {{ result.saved_test_case.created_at|date:"d M Y, H:i" }}).
+                                        {% else %}
+                                            Click "Submit Test Case & Validate ML Model" to save this record permanently into database.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if result.is_saved %}
+                                <span class="badge bg-success fs-6"><i class="fa-solid fa-check-double me-1"></i> DB Confirmed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark fs-6"><i class="fa-solid fa-clock me-1"></i> Ready to Save</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Clinical Evaluation Breakdown -->
+                    <div class="border rounded-3 p-3 bg-light mt-3">
+                        <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-primary me-1"></i> Evaluation Parameters Summary:</h6>
+                        <ul class="mb-0 text-secondary small">
+                            <li><strong>Donor:</strong> Age {{ test_data.donor_age }}, Blood Group {{ test_data.donor_blood_group }}, Cold Ischemia Time: {{ test_data.ischemia_hours }} hrs</li>
+                            <li><strong>Patient:</strong> {{ test_data.patient_name }} (Age {{ test_data.patient_age }}, Blood Group {{ test_data.patient_blood_group }}, Organ: {{ test_data.organ_needed }})</li>
+                            <li><strong>ABO Compatibility:</strong> {% if result.is_abo_compatible %}<span class="text-success fw-bold">Compatible</span>{% else %}<span class="text-danger fw-bold">Incompatible</span>{% endif %}</li>
+                            <li><strong>Evaluator:</strong> {{ test_data.doctor_name }} ({{ test_data.hospital_name }})</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section: Database Audit Trail -->
+    <div class="row mt-5" id="testCaseTable">
+        <div class="col-12">
+            <div class="card admin-card">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">
+                            <i class="fa-solid fa-database text-primary me-2"></i> Database Audit Trail: Saved Test Cases
+                        </h4>
+                        <p class="text-muted small mb-0">Persistent records stored in `DoctorTestCase` table in LifeLink database</p>
+                    </div>
+                    <span class="badge bg-primary rounded-pill px-3 py-2 fs-6"><i class="fa-solid fa-list me-1"></i> Total Records: {{ recent_test_cases.count }}</span>
+                </div>
+                <div class="card-body p-4">
+                    {% if recent_test_cases %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle table-custom">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date & Time</th>
+                                    <th>Doctor / Hospital</th>
+                                    <th>Patient</th>
+                                    <th>Organ</th>
+                                    <th>Blood (Donor → Patient)</th>
+                                    <th>Ischemia</th>
+                                    <th>ML Outcome</th>
+                                    <th>Survival %</th>
+                                    <th>MUCAI</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tc in recent_test_cases %}
+                                <tr>
+                                    <td class="fw-bold text-primary">#{{ tc.id }}</td>
+                                    <td class="small text-muted">{{ tc.created_at|date:"d M Y, H:i" }}</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ tc.doctor_name }}</div>
+                                        <div class="small text-muted">{{ tc.hospital_name }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ tc.patient_name }}</div>
+                                        <div class="small text-muted">Age: {{ tc.patient_age }} | {{ tc.patient_city }}</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">{{ tc.organ_needed }}</span></td>
+                                    <td>
+                                        <span class="badge bg-info-subtle text-dark border">{{ tc.donor_blood_group }} → {{ tc.patient_blood_group }}</span>
+                                    </td>
+                                    <td class="small fw-bold">{{ tc.ischemia_hours }}h</td>
+                                    <td>
+                                        {% if "Compatible" in tc.ml_outcome %}
+                                            <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i> {{ tc.ml_outcome }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger"><i class="fa-solid fa-xmark me-1"></i> {{ tc.ml_outcome }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold text-primary">{{ tc.survival_probability }}%</td>
+                                    <td class="fw-bold text-dark">{{ tc.mucai_score }}</td>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-server me-1"></i> Saved DB</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-folder-open text-muted fs-1 mb-2"></i>
+                        <p class="text-muted">No test cases saved in database yet. Submit the form above to add your first test case!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- JavaScript for Quick Demo Presets -->
+<script>
+function loadValidPreset() {
+    document.getElementById('doctor_name').value = 'Dr. Patel';
+    document.getElementById('hospital_name').value = 'Apex Hospital';
+    document.getElementById('patient_name').value = 'Ramesh Patel';
+    document.getElementById('patient_age').value = 45;
+    document.getElementById('patient_blood_group').value = 'O+';
+    document.getElementById('organ_needed').value = 'Kidney';
+    document.getElementById('patient_city').value = 'Ahmedabad';
+    document.getElementById('medical_conditions').value = 'End-stage renal disease';
+    document.getElementById('donor_age').value = 32;
+    document.getElementById('donor_blood_group').value = 'O-';
+    document.getElementById('ischemia_hours').value = 4;
+}
+
+function loadBloodIncompatPreset() {
+    document.getElementById('doctor_name').value = 'Dr. Shah';
+    document.getElementById('hospital_name').value = 'Zydus Hospital';
+    document.getElementById('patient_name').value = 'Ankit Varma';
+    document.getElementById('patient_age').value = 50;
+    document.getElementById('patient_blood_group').value = 'O-';
+    document.getElementById('organ_needed').value = 'Liver';
+    document.getElementById('patient_city').value = 'Surat';
+    document.getElementById('medical_conditions').value = 'Chronic Liver Failure';
+    document.getElementById('donor_age').value = 28;
+    document.getElementById('donor_blood_group').value = 'AB+';
+    document.getElementById('ischemia_hours').value = 3;
+}
+
+function loadIschemiaPreset() {
+    document.getElementById('doctor_name').value = 'Dr. Mehta';
+    document.getElementById('hospital_name').value = 'Sterling Hospital';
+    document.getElementById('patient_name').value = 'Sunita Devi';
+    document.getElementById('patient_age').value = 55;
+    document.getElementById('patient_blood_group').value = 'A+';
+    document.getElementById('organ_needed').value = 'Heart';
+    document.getElementById('patient_city').value = 'Rajkot';
+    document.getElementById('medical_conditions').value = 'End-stage Cardiomyopathy';
+    document.getElementById('donor_age').value = 40;
+    document.getElementById('donor_blood_group').value = 'A+';
+    document.getElementById('ischemia_hours').value = 50;
+}
+</script>
+{% endblock %}

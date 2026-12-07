@@ -1,0 +1,372 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load static %}
+
+{% block title %}
+Hospitals
+{% endblock %}
+
+{% block page_title %}
+Hospital Management
+{% endblock %}
+
+{% block content %}
+
+
+
+
+<div class="page-header">
+
+    <h2>Hospital Management</h2>
+
+    <a href="{% url 'admin:add_hospital' %}" class="add-btn">
+
+        <i class="fa-solid fa-plus"></i>
+
+        Add Hospital
+
+    </a>
+
+</div>
+
+<div class="table-container">
+
+    <div class="search-bar">
+
+        <input
+            type="text"
+            id="hospitalSearch"
+            placeholder="Search hospital...">
+
+    </div>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Image</th>
+
+                <th>Name</th>
+
+                <th>City</th>
+
+                <th>State</th>
+
+                <th>Phone</th>
+
+                <th>Status</th>
+
+                <th>Actions</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for hospital in hospitals %}
+
+            <tr>
+
+                <td>
+                    {% if hospital.image %}
+                        <img src="{{ hospital.image.url }}" class="hospital-img" onerror="this.onerror=null; this.src=(this.src.indexOf('hospitals/') !== -1) ? '/static/images/hospital_1.jpg' : '/static/images/{{ hospital.image.name }}';">
+                    {% else %}
+                        <span class="no-image" style="color: #888; font-size: 0.9rem;">No Image</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ hospital.name }}</td>
+
+                <td>{{ hospital.city }}</td>
+
+                <td>{{ hospital.state }}</td>
+
+                <td>{{ hospital.phone }}</td>
+
+                <td>
+                    <form method="POST" action="{% url 'admin:toggle_hospital_status' hospital.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background:none; border:none; padding:0; cursor:pointer;" title="Click to toggle status (POST)">
+                            <span class="status {% if hospital.status == 'Active' %}active{% elif hospital.status == 'Deactive' %}deactive{% else %}pending{% endif %}">
+                                {{ hospital.status|default:"Pending" }} <i class="fa-solid fa-arrows-rotate" style="font-size:0.75rem; margin-left:4px; opacity:0.85;"></i>
+                            </span>
+                        </button>
+                    </form>
+                </td>
+
+                <td>
+                     <a href="{% url 'admin:view_hospital' hospital.id %}" class="action view" title="View Hospital">
+
+                      <i class="fa-solid fa-eye"></i>
+
+                    </a>
+                    <a href="{% url 'admin:edit_hospital' hospital.id %}" class="action edit" title="Edit Hospital">
+
+                        <i class="fa-solid fa-pen"></i>
+
+                    </a>
+
+                    <a href="{% url 'admin:toggle_hospital_status' hospital.id %}" class="action toggle-status" title="Toggle Status (GET)" style="background:#FFA000;">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </a>
+
+                    <a href="{% url 'admin:delete_hospital' hospital.id %}" class="action delete" title="Delete Hospital">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+        {% empty %}
+
+            <tr>
+
+                <td colspan="7">
+
+                    No hospitals found.
+
+                </td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<style>
+
+.page-header{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-bottom:25px;
+
+}
+
+.page-header h2{
+
+font-size:32px;
+
+color:#1f2937;
+
+}
+
+.add-btn{
+
+background:#1565C0;
+
+color:white;
+
+padding:12px 22px;
+
+border-radius:10px;
+
+text-decoration:none;
+
+font-weight:600;
+
+transition:.3s;
+
+}
+
+.add-btn:hover{
+
+background:#0d47a1;
+
+}
+
+.table-container{
+
+background:white;
+
+padding:25px;
+
+border-radius:18px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.search-bar{
+
+margin-bottom:20px;
+
+}
+
+.search-bar input{
+
+width:350px;
+
+padding:12px 15px;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+font-size:15px;
+
+outline:none;
+
+}
+
+.search-bar input:focus{
+
+border-color:#1565C0;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+}
+
+th{
+
+background:#1565C0;
+
+color:white;
+
+padding:15px;
+
+text-align:left;
+
+}
+
+td{
+
+padding:15px;
+
+border-bottom:1px solid #eee;
+
+vertical-align:middle;
+
+}
+
+tr:hover{
+
+background:#f5f9ff;
+
+}
+
+.hospital-img{
+
+width:70px;
+
+height:50px;
+
+object-fit:cover;
+
+border-radius:8px;
+
+}
+
+.status{
+color:white;
+padding:6px 14px;
+border-radius:20px;
+font-size:13px;
+display:inline-block;
+transition: 0.3s;
+}
+.status.active{
+background:#28a745;
+}
+.status.deactive{
+background:#E53935;
+}
+.status.pending{
+background:#FF9800;
+}
+.status:hover{
+opacity: 0.85;
+transform: scale(1.05);
+}
+
+.action{
+
+display:inline-flex;
+
+justify-content:center;
+
+align-items:center;
+
+width:35px;
+
+height:35px;
+
+border-radius:8px;
+
+text-decoration:none;
+
+margin-right:8px;
+
+color:white;
+
+}
+
+.edit{
+
+background:#2196F3;
+
+}
+
+.delete{
+
+background:#E53935;
+
+}
+
+.action:hover{
+
+opacity:.85;
+
+transform:scale(1.08);
+
+}
+.view{
+
+background:#00ACC1;
+
+}
+
+</style>
+
+<script>
+
+const search=document.getElementById("hospitalSearch");
+
+search.addEventListener("keyup",function(){
+
+let value=this.value.toLowerCase();
+
+let rows=document.querySelectorAll("tbody tr");
+
+rows.forEach(function(row){
+
+row.style.display=row.innerText.toLowerCase().includes(value) ? "" : "none";
+
+});
+
+});
+
+</script>
+
+{% endblock %}
+
+

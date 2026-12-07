@@ -1,0 +1,298 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}
+Donors
+{% endblock %}
+
+{% block page_title %}
+Donor Management
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef4fb;
+padding:40px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:35px;
+}
+
+.header h1{
+font-size:34px;
+color:#1565C0;
+}
+
+.add-btn{
+background:#1565C0;
+color:white;
+padding:14px 25px;
+text-decoration:none;
+border-radius:10px;
+font-weight:600;
+transition:.3s;
+}
+
+.add-btn:hover{
+background:#0F4C81;
+}
+
+.search{
+margin-bottom:30px;
+}
+
+.search input{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+outline:none;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
+gap:25px;
+}
+
+.card{
+background:white;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+transition:.35s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.photo{
+height:250px;
+overflow:hidden;
+background: #edf2f7;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.photo img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:.4s;
+}
+
+.photo i {
+font-size: 80px;
+color: #cbd5e0;
+}
+
+.card:hover img{
+transform:scale(1.08);
+}
+
+.content{
+padding:20px;
+}
+
+.content h2{
+color:#1565C0;
+margin-bottom:15px;
+}
+
+.info{
+margin:10px 0;
+color:#555;
+}
+
+.info i{
+width:25px;
+color:#1565C0;
+}
+
+.badge{
+display:inline-block;
+padding:7px 16px;
+border-radius:25px;
+font-size:13px;
+font-weight:bold;
+color:white;
+}
+
+.verified{
+background:#28a745;
+}
+
+.pending{
+background:#ff9800;
+}
+
+.rejected{
+background:#e53935;
+}
+
+.buttons{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.buttons a{
+padding:10px 18px;
+border-radius:8px;
+text-decoration:none;
+color:white;
+font-size:14px;
+}
+
+.edit{
+background:#2E7D32;
+}
+
+.delete{
+background:#E53935;
+}
+
+</style>
+
+<div class="header">
+
+<h1>Donor Management</h1>
+
+<a href="{% url 'donor:add_donor' %}" class="add-btn">
+
+<i class="fa-solid fa-user-plus"></i>
+
+Add Donor
+
+</a>
+
+</div>
+
+<div class="search">
+
+<input type="text" placeholder="Search Donor...">
+
+</div>
+
+<div class="cards">
+
+{% for donor in donors %}
+
+<div class="card">
+
+<div class="photo">
+{% if donor.photo %}
+<img src="{{ donor.photo.url }}">
+{% else %}
+<i class="fa-solid fa-user-large"></i>
+{% endif %}
+</div>
+
+<div class="content">
+
+<h2>{{ donor.full_name }}</h2>
+
+<p class="info">
+
+<i class="fa-solid fa-droplet"></i>
+
+{{ donor.blood_group }}
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-heart"></i>
+
+{% for organ in donor.organs.all %}
+    {{ organ.organ_name }}{% if not forloop.last %}, {% endif %}
+{% empty %}
+    None
+{% endfor %}
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-location-dot"></i>
+
+{{ donor.city }}
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-phone"></i>
+
+{{ donor.phone }}
+
+</p>
+
+<p>
+
+{% if donor.status == "Verified" %}
+
+<span class="badge verified">
+
+Verified
+
+</span>
+
+{% elif donor.status == "Pending" %}
+
+<span class="badge pending">
+
+Pending
+
+</span>
+
+{% else %}
+
+<span class="badge rejected">
+
+Rejected
+
+</span>
+
+{% endif %}
+
+</p>
+
+<div class="buttons">
+
+<a href="{% url 'donor:edit_donor' donor.id %}" class="edit">Edit</a>
+
+<a href="{% url 'donor:delete_donor' donor.id %}" class="delete"
+   onclick="return confirm('Delete this donor?');">Delete</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<h2>No Donors Found.</h2>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

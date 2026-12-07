@@ -1,0 +1,462 @@
+{% extends 'patientapp/patient_base.html' %}
+{% load static %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block patient_content %}
+<!-- Welcome Message -->
+<div class="welcome-banner mb-4">
+    <h1>Welcome back, {{ profile.full_name|default:profile.user.username }}!</h1>
+    <p class="text-muted">Here's what's happening with your LifeLink recipient account today.</p>
+</div>
+
+<!-- Grid Cards -->
+<div class="cards-grid">
+    <!-- Card 1: Total Requests (Blue) -->
+    <div class="dash-card card-blue">
+        <div class="card-icon-wrapper text-blue">
+            <i class="fa-solid fa-hand-holding-medical"></i>
+        </div>
+        <h1 class="counter" data-target="{{ total_requests }}">{{ total_requests }}</h1>
+        <p class="card-label">Total Requests</p>
+        <a href="{% url 'patient:request_status' %}" class="card-link text-blue">
+            View all requests <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Card 2: Approved Requests (Green) -->
+    <div class="dash-card card-green">
+        <div class="card-icon-wrapper text-green">
+            <i class="fa-solid fa-shield-circle-check"></i>
+        </div>
+        <h1 class="counter" data-target="{{ approved_requests }}">{{ approved_requests }}</h1>
+        <p class="card-label">Approved Requests</p>
+        <a href="{% url 'patient:request_status' %}" class="card-link text-green">
+            View active waiting <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Card 3: Active Alerts (Purple) -->
+    <div class="dash-card card-purple">
+        <div class="card-icon-wrapper text-purple">
+            <i class="fa-solid fa-stethoscope"></i>
+        </div>
+        <h1 class="counter" data-target="{{ unread_notifications }}">{{ unread_notifications }}</h1>
+        <p class="card-label">Active Alerts</p>
+        <a href="{% url 'patient:notifications' %}" class="card-link text-purple">
+            View notifications <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Card 4: Upcoming Appointments (Orange) -->
+    <div class="dash-card card-orange">
+        <div class="card-icon-wrapper text-orange">
+            <i class="fa-solid fa-calendar-days"></i>
+        </div>
+        <h1 class="counter" data-target="{{ upcoming_appointments }}">{{ upcoming_appointments }}</h1>
+        <p class="card-label">Upcoming Visits</p>
+        <a href="{% url 'patient:appointments' %}" class="card-link text-orange">
+            View appointments <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Card 5: Body Weight (Red) -->
+    <div class="dash-card card-red">
+        <div class="card-icon-wrapper text-red">
+            <i class="fa-solid fa-weight-scale"></i>
+        </div>
+        <h1 class="counter" data-target="{{ profile.weight|default:68 }}">{{ profile.weight|default:68 }}</h1>
+        <p class="card-label">Body Weight (Kg)</p>
+        <a href="{% url 'patient:profile' %}" class="card-link text-red">
+            View my profile <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Card 6: Messages/Unread (Teal) -->
+    <div class="dash-card card-teal">
+        <div class="card-icon-wrapper text-teal">
+            <i class="fa-solid fa-envelope"></i>
+        </div>
+        <h1 class="counter" data-target="3">3</h1>
+        <p class="card-label">Inbox Messages</p>
+        <a href="{% url 'patient:notifications' %}" class="card-link text-teal">
+            Open inbox <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Two Column Layout: Chart and Recent Activity -->
+<div class="dashboard-analytics mt-4">
+    <!-- Chart Card -->
+    <div class="chart-glass-card shadow-sm p-4 bg-white">
+        <div class="chart-card-header mb-3">
+            <h3>Monthly Organ Requests</h3>
+        </div>
+        <div style="position: relative; height:280px; width:100%">
+            <canvas id="patientTrendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Activity Log Card -->
+    <div class="activity-glass-card shadow-sm p-4 bg-white">
+        <div class="activity-card-header mb-3">
+            <h3>Recent Activities</h3>
+        </div>
+        <div class="activity-list">
+            {% for note in notifications|slice:":4" %}
+                <div class="activity-item py-2 d-flex align-items-start gap-3">
+                    <div class="activity-icon-wrapper">
+                        <i class="fa-solid fa-circle-check text-blue"></i>
+                    </div>
+                    <div>
+                        <strong style="font-size: 14px; color: #333;">System Update</strong>
+                        <p class="mb-0 text-muted" style="font-size: 13px;">{{ note.message|truncatechars:60 }}</p>
+                        <small class="text-secondary" style="font-size: 11px;">{{ note.created_at|date:"d M Y, H:i" }}</small>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="activity-item py-2 d-flex align-items-start gap-3">
+                    <div class="activity-icon-wrapper">
+                        <i class="fa-solid fa-circle-exclamation text-muted"></i>
+                    </div>
+                    <div>
+                        <strong>Welcome!</strong>
+                        <p class="mb-0 text-muted" style="font-size: 13px;">Your account is ready. Request an organ to get started.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Section: Organ Availability and Quick Actions -->
+<div class="bottom-analytics-grid mt-4">
+    <!-- Organ Availability -->
+    <div class="organ-availability-card shadow-sm p-4 bg-white">
+        <h3>Organ Availability</h3>
+        <p class="text-muted small">Real-time status of critical organs across all partner hospitals.</p>
+        
+        <div class="organ-items-grid">
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-heart text-red"></i>
+                <span class="organ-title">Heart</span>
+                <strong class="organ-count">04</strong>
+            </div>
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-lungs text-orange"></i>
+                <span class="organ-title">Lungs</span>
+                <strong class="organ-count">08</strong>
+            </div>
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-eye text-blue"></i>
+                <span class="organ-title">Cornea</span>
+                <strong class="organ-count">06</strong>
+            </div>
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-droplet text-red"></i>
+                <span class="organ-title">Liver</span>
+                <strong class="organ-count">05</strong>
+            </div>
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-hand-holding-medical text-green"></i>
+                <span class="organ-title">Kidney</span>
+                <strong class="organ-count">03</strong>
+            </div>
+            <div class="organ-grid-item">
+                <i class="fa-solid fa-ellipsis text-purple"></i>
+                <span class="organ-title">Others</span>
+                <strong class="organ-count">02</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-card shadow-sm p-4 bg-white">
+        <h3>Quick Actions</h3>
+        <p class="text-muted small">Easily coordinate options directly from here.</p>
+        
+        <div class="actions-buttons-list mt-3">
+            <a href="{% url 'patient:request_organ' %}" class="quick-action-link">
+                <i class="fa-solid fa-hand-holding-medical me-2"></i> Request Organ
+            </a>
+            <a href="{% url 'patient:appointments' %}" class="quick-action-link">
+                <i class="fa-solid fa-calendar-check me-2"></i> Book Assessment
+            </a>
+            <a href="{% url 'patient:profile' %}" class="quick-action-link">
+                <i class="fa-solid fa-user me-2"></i> Edit Profile Info
+            </a>
+            <a href="{% url 'patient:settings' %}" class="quick-action-link">
+                <i class="fa-solid fa-shield-halved me-2"></i> Update Security
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer class="mt-5 py-3 text-center border-top border-light">
+    <p class="text-muted small mb-0">&copy; 2026 LifeLink. All rights reserved. LifeLink Patient Panel</p>
+</footer>
+
+<style>
+/* Welcome Text */
+.welcome-banner h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #333;
+}
+.welcome-banner p {
+    font-size: 15px;
+}
+
+/* Cards Grid */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-top: 10px;
+}
+
+.dash-card {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.02);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dash-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+}
+
+/* Colors matching screenshot styling */
+.card-blue { background: #eef7ff; }
+.card-green { background: #f0faf0; }
+.card-purple { background: #fcf4ff; }
+.card-orange { background: #fffaf0; }
+.card-red { background: #fff5f5; }
+.card-teal { background: #f0fafc; }
+
+.card-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.card-blue .card-icon-wrapper { background: #e0f0ff; color: #1e88e5; }
+.card-green .card-icon-wrapper { background: #e8f7e8; color: #43a047; }
+.card-purple .card-icon-wrapper { background: #f5e5fc; color: #8e24aa; }
+.card-orange .card-icon-wrapper { background: #ffefe0; color: #fb8c00; }
+.card-red .card-icon-wrapper { background: #ffeae8; color: #e53935; }
+.card-teal .card-icon-wrapper { background: #e0f7fa; color: #00acc1; }
+
+.dash-card h1 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #333;
+    margin: 5px 0;
+}
+
+.card-label {
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.card-link {
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Two Column Layout */
+.dashboard-analytics {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+.chart-glass-card, .activity-glass-card, .organ-availability-card, .quick-actions-card {
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.02);
+}
+
+.chart-glass-card h3, .activity-glass-card h3, .organ-availability-card h3, .quick-actions-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Activities list */
+.activity-item {
+    border-bottom: 1px solid #f1f5f9;
+}
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon-wrapper {
+    width: 32px;
+    height: 32px;
+    background: #eef4fb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+/* Bottom Grid Section */
+.bottom-analytics-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+.organ-items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 15px;
+}
+
+.organ-grid-item {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 1px solid #f1f5f9;
+}
+
+.organ-grid-item:hover {
+    transform: translateY(-3px);
+    background: #eef7ff;
+    border-color: rgba(21, 101, 192, 0.1);
+}
+
+.organ-grid-item i {
+    font-size: 26px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.organ-title {
+    display: block;
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.organ-count {
+    font-size: 20px;
+    color: #1565C0;
+    font-weight: 700;
+}
+
+/* Quick Actions buttons */
+.quick-action-link {
+    display: block;
+    background: #1565C0;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 12px;
+    transition: all 0.3s ease;
+}
+
+.quick-action-link:hover {
+    background: #0d47a1;
+    transform: translateX(4px);
+    color: white;
+}
+
+/* Colors utils */
+.text-blue { color: #1e88e5 !important; }
+.text-green { color: #43a047 !important; }
+.text-purple { color: #8e24aa !important; }
+.text-orange { color: #fb8c00 !important; }
+.text-red { color: #e53935 !important; }
+.text-teal { color: #00acc1 !important; }
+</style>
+
+<!-- Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Number counters animation
+    const counters = document.querySelectorAll(".counter");
+    counters.forEach(counter => {
+        const update = () => {
+            const target = +counter.dataset.target;
+            const count = +counter.innerText;
+            const speed = 40;
+            const inc = Math.ceil(target / speed);
+            if (count < target) {
+                counter.innerText = count + inc;
+                setTimeout(update, 40);
+            } else {
+                counter.innerText = target;
+            }
+        };
+        update();
+    });
+
+    // Chart.js Line Chart matching the screenshot
+    const ctx = document.getElementById('patientTrendChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1 Jul', '5 Jul', '10 Jul', '15 Jul', '20 Jul', '25 Jul', '30 Jul'],
+                datasets: [{
+                    label: 'Transplants Requested',
+                    data: [1, 2, 2.5, 3.8, 5, 6.2, 8],
+                    borderColor: '#1565C0',
+                    backgroundColor: 'rgba(21, 101, 192, 0.15)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 12,
+                        ticks: {
+                            stepSize: 2
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,258 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeChain | Organ Donation & Matching{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS Styles -->
+    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Premium Glassmorphic Navbar -->
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'signup' and request.resolver_match.url_name != 'hospital_detail' %}
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="{% url 'home' %}">
+               
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                       <a class="nav-link nav-link-custom"
+   href="https://www.ldrp.ac.in/"
+   target="_blank">
+    Home
+</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'patient_portal' %}active{% endif %}" href="{% url 'patient_portal' %}">Patient Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'donation' %}active{% endif %}" href="{% url 'donation' %}">Donation Registration</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'hospitals' or request.resolver_match.url_name == 'hospital_detail' %}active{% endif %}" href="{% url 'hospitals' %}">Hospitals</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'tracking' or request.resolver_match.url_name == 'tracking_status' %}active{% endif %}" href="{% url 'tracking' %}">Tracking</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">About Us</a>
+                    </li>
+                   
+
+
+
+
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'contact' %}">Contact Us</a>
+                    </li>
+                    
+                    {% if user.is_authenticated %}
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-nav-auth py-2" href="{% url 'logout' %}">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-nav-auth py-2" href="{% url 'login' %}">
+                                <i class="fa-solid fa-right-to-bracket"></i> Login
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Global Messages Alert Area -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show alert-custom" role="alert">
+                {% if message.tags == 'success' %}
+                    <i class="fa-solid fa-circle-check me-2"></i>
+                {% elif message.tags == 'error' %}
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                {% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Uniform Hero Section Block (Slightly smaller than half-page height) -->
+    {% block hero %}
+    <div id="heroCarousel" class="carousel slide carousel-fade hero-wrapper" data-bs-ride="carousel" data-bs-interval="1800">
+        <!-- Indicators -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+
+        <div class="carousel-inner h-100">
+            {% block hero_carousel_items %}
+                <!-- Slide 1 -->
+                <div class="carousel-item active h-100">
+                    <div class="hero-slide-bg" style="background-image: url('{% static 'images/hospital_hero_bg.jpg' %}');"></div>
+                    <div class="hero-slide-overlay"></div>
+                    <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+                        <div class="container hero-container">
+                            <div class="row align-items-center text-white">
+                                <div class="col-md-9">
+                                    <div class="animate-item line-1">
+                                        <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">LifeChain Portal</span>
+                                    </div>
+                                    <div class="animate-item line-2">
+                                        <h1 class="display-5 mb-3 fw-bold">LifeLink Platform</h1>
+                                    </div>
+                                    <div class="animate-item line-3">
+                                        <p class="lead fs-5 mb-0 text-light opacity-90">Connecting lives, restoring hope, and facilitating transparent organ transplants.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="carousel-item h-100">
+                    <div class="hero-slide-bg" style="background-image: url('{% static 'images/hospital_1.jpg' %}');"></div>
+                    <div class="hero-slide-overlay"></div>
+                    <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+                        <div class="container hero-container">
+                            <div class="row align-items-center text-white">
+                                <div class="col-md-9">
+                                    <div class="animate-item line-1">
+                                        <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Medical Network</span>
+                                    </div>
+                                    <div class="animate-item line-2">
+                                        <h1 class="display-5 mb-3 fw-bold">Advanced Priority Matching</h1>
+                                    </div>
+                                    <div class="animate-item line-3">
+                                        <p class="lead fs-5 mb-0 text-light opacity-90">Using clinical parameters for swift and secure organ allocations.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="carousel-item h-100">
+                    <div class="hero-slide-bg" style="background-image: url('{% static 'images/hospital_2.jpg' %}');"></div>
+                    <div class="hero-slide-overlay"></div>
+                    <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+                        <div class="container hero-container">
+                            <div class="row align-items-center text-white">
+                                <div class="col-md-9">
+                                    <div class="animate-item line-1">
+                                        <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Transit Security</span>
+                                    </div>
+                                    <div class="animate-item line-2">
+                                        <h1 class="display-5 mb-3 fw-bold">Real-time Organ Transit Tracking</h1>
+                                    </div>
+                                    <div class="animate-item line-3">
+                                        <p class="lead fs-5 mb-0 text-light opacity-90">Ensuring transparency and safety from laboratory to operation room.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endblock %}
+        </div>
+
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    {% endblock %}
+
+    <!-- Main Content Area -->
+    <main class="py-3">
+        {% block content %}{% endblock %}
+    </main>
+
+
+
+    <!-- SVG Wave Shape separator before footer -->
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'signup' and request.resolver_match.url_name != 'hospital_detail' %}
+    <div class="footer-wave-container">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none" class="footer-wave-svg">
+            <path fill="#0f172a" fill-opacity="1" d="M0,32L80,48C160,64,320,96,480,96C640,96,800,64,960,48C1120,32,1280,32,1360,32L1440,32L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+        </svg>
+    </div>
+    {% endif %}
+
+    <!-- Premium Shared Footer -->
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'signup' and request.resolver_match.url_name != 'hospital_detail' %}
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5><i class="fa-solid fa-heart-pulse text-success me-2 nav-heart-beat"></i>LifeChain</h5>
+                    <p>LifeChain is a centralized organ donor registry and priority matching platform designed to connect donor organs with matching patients quickly, transparently, and securely.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Navigation</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'home' %}" class="footer-link"><i class="fa-solid fa-angle-right me-1"></i> Home</a></li>
+                        <li><a href="{% url 'patient_portal' %}" class="footer-link"><i class="fa-solid fa-angle-right me-1"></i> Patient Matching</a></li>
+                        <li><a href="{% url 'donation' %}" class="footer-link"><i class="fa-solid fa-angle-right me-1"></i> Donate Organ</a></li>
+                        <li><a href="{% url 'hospitals' %}" class="footer-link"><i class="fa-solid fa-angle-right me-1"></i> Partner Hospitals</a></li>
+                        <li><a href="{% url 'tracking' %}" class="footer-link"><i class="fa-solid fa-angle-right me-1"></i> Track Transport</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="fa-solid fa-location-dot me-2 text-primary"></i> 101, Info City, Gandhinagar, IN</p>
+                    <p><i class="fa-solid fa-phone me-2 text-primary"></i> +91 265 244 5566</p>
+                    <p><i class="fa-solid fa-envelope me-2 text-primary"></i> support@lifechain.org</p>
+                </div>
+            </div>
+            <hr class="bg-secondary my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 text-muted">&copy; 2026 LifeChain Organ Donation Network. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <a href="#" class="text-white me-3"><i class="fa-brands fa-facebook fa-lg"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fa-brands fa-twitter fa-lg"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fa-brands fa-linkedin fa-lg"></i></a>
+                    <a href="#" class="text-white"><i class="fa-brands fa-instagram fa-lg"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- Bootstrap 5 Bundle JS (with Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom Scroll/Load Animations Script -->
+    <script src="{% static 'js/animations.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

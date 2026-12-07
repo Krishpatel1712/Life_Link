@@ -1,0 +1,226 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Analytics Reports | LifeLink Hospital{% endblock %}
+
+{% block page_title %}Analytics & Reports Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .reports-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+    }
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        margin-bottom: 25px;
+    }
+    .metric-section {
+        margin-bottom: 25px;
+    }
+    .metric-label {
+        font-size: 14px;
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .progress-bar-bg {
+        width: 100%;
+        height: 12px;
+        background: #eef2f7;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .progress-bar-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 1s ease-in-out;
+    }
+    .fill-blue { background: linear-gradient(90deg, #0f52ba, #1e90ff); width: 85%; }
+    .fill-green { background: linear-gradient(90deg, #2E7D32, #66BB6A); width: 92%; }
+    .fill-orange { background: linear-gradient(90deg, #FF8F00, #FFC107); width: 68%; }
+    .fill-purple { background: linear-gradient(90deg, #6A1B9A, #AB47BC); width: 75%; }
+    
+    .stats-card-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 15px;
+    }
+    .stats-mini-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+    }
+    .stats-mini-card h4 {
+        font-size: 24px;
+        color: #0f52ba;
+        margin-bottom: 5px;
+    }
+    .stats-mini-card p {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+        font-weight: 500;
+    }
+    .report-log-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .report-log-table th {
+        padding: 12px;
+        text-align: left;
+        color: #777;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .report-log-table td {
+        padding: 15px 12px;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+        color: #444;
+    }
+    .btn-download {
+        background: #0f52ba;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+</style>
+
+<div class="reports-grid">
+    <!-- Left Column -->
+    <div>
+        <div class="data-card">
+            <h3 style="margin-bottom: 25px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Performance Indicators</h3>
+            
+            <div class="metric-section">
+                <div class="metric-label">
+                    <span>Matching Success Rate</span>
+                    <span>{{ success_rate }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill fill-blue" style="width: {{ success_rate }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-section">
+                <div class="metric-label">
+                    <span>Request Fulfillment Rate</span>
+                    <span>{{ fulfillment_rate }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill fill-green" style="width: {{ fulfillment_rate }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-section">
+                <div class="metric-label">
+                    <span>Organ Availability Index</span>
+                    <span>{{ availability_index }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill fill-orange" style="width: {{ availability_index }}%;"></div>
+                </div>
+            </div>
+
+            <div class="metric-section">
+                <div class="metric-label">
+                    <span>Appointment Attendance</span>
+                    <span>{{ attendance_rate }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill fill-purple" style="width: {{ attendance_rate }}%;"></div>
+                </div>
+            </div>
+
+            <div class="stats-card-group">
+                <div class="stats-mini-card">
+                    <h4>{{ organs_in_stock }}</h4>
+                    <p>Available Stock</p>
+                </div>
+                <div class="stats-mini-card">
+                    <h4>{{ requests_count }}</h4>
+                    <p>Incoming Orders</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <h3 style="margin-bottom: 20px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Generate Live Report</h3>
+            <form method="POST" action="{% url 'hospital:reports' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_report">
+                <div class="mb-3">
+                    <label for="report_type" class="form-label" style="font-weight: 600; font-size: 13px; color: #555; display: block; margin-bottom: 5px;">Report Data Type</label>
+                    <select class="form-select" id="report_type" name="report_type" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: white;" required>
+                        <option value="matching_analysis">Donation Matching Analysis (Organ Orders)</option>
+                        <option value="inventory_log">Organ Stock Inventory Log</option>
+                        <option value="appointments_report">Outpatient Appointments Report</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="format_type" class="form-label" style="font-weight: 600; font-size: 13px; color: #555; display: block; margin-bottom: 5px;">Format</label>
+                    <select class="form-select" id="format_type" name="format_type" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: white;" required>
+                        <option value="csv">Spreadsheet File (.CSV)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-download" style="width: 100%; justify-content: center; padding: 12px; font-size: 14px; border-radius: 8px;"><i class="fa-solid fa-file-circle-plus"></i> Generate & Download Report</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="data-card">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Generated Hospital Reports</h3>
+        <table class="report-log-table">
+            <thead>
+                <tr>
+                    <th>Report Title</th>
+                    <th>Type</th>
+                    <th>Created Date</th>
+                    <th>File Size</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Donation Matching Analysis Q2</strong></td>
+                    <td>PDF</td>
+                    <td>2026-06-30</td>
+                    <td>1.4 MB</td>
+                    <td><button class="btn-download"><i class="fa-solid fa-download"></i> Download</button></td>
+                </tr>
+                <tr>
+                    <td><strong>Organ Stock Inventory Log June</strong></td>
+                    <td>XLSX</td>
+                    <td>2026-07-01</td>
+                    <td>540 KB</td>
+                    <td><button class="btn-download"><i class="fa-solid fa-download"></i> Download</button></td>
+                </tr>
+                <tr>
+                    <td><strong>Outpatient Transplant Appointments Report</strong></td>
+                    <td>PDF</td>
+                    <td>2026-07-10</td>
+                    <td>890 KB</td>
+                    <td><button class="btn-download"><i class="fa-solid fa-download"></i> Download</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

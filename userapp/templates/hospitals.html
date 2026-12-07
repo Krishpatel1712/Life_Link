@@ -1,0 +1,289 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Partner Hospitals{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Hospitals -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1579684389782-64d84b5e901a?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Healthcare Grid</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Our Medical Network</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Explore our 16 affiliated transplant facilities collaborating on real-time allocations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Hospitals -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Technology</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">State-of-the-Art Operations</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Our partnered clinics are equipped with high-tech storage and transplant suites for clinical safety.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Hospitals -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1512678080530-7760d81faba6?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Fast Response</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Emergency Portals</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Direct pipelines connecting hospital staff for immediate organ allocations and priority scheduling.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hospitals Grid Section -->
+    <div class="text-center mb-5 scroll-reveal">
+        <h2 class="text-primary"><span class="text-success">16 Partner</span> Medical Institutions</h2>
+        <p class="text-muted">Directly linked to our real-time matching system. Hover to inspect organ stock and make bookings.</p>
+    </div>
+
+    <div class="row g-4 scroll-reveal">
+        {% for hospital in hospitals %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="hospital-photo-card">
+                    <!-- Image -->
+                    {% if hospital.image %}
+                        <img src="{{ hospital.image.url }}" alt="{{ hospital.name }}" onerror="this.onerror=null; this.src=(this.src.indexOf('hospitals/') !== -1) ? '/static/images/hospital_1.jpg' : '/static/images/{{ hospital.image }}';">
+                    {% else %}
+                        <img src="{% static 'images/hospital_1.jpg' %}" alt="{{ hospital.name }}">
+                    {% endif %}
+                    
+                    <!-- Hover overlay -->
+                    <div class="hospital-overlay">
+                        <h5 class="text-white mb-1">{{ hospital.name }}</h5>
+                        <p class="text-success-light small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> {{ hospital.city }}</p>
+                        <p class="text-white-50 small mb-3 text-truncate">{{ hospital.description }}</p>
+                        <a href="{% url 'hospital_detail' hospital.id %}" class="btn btn-primary-custom btn-sm w-100 py-2"><i class="fa-solid fa-eye me-1"></i> View Organs & Book</a>
+                    </div>
+                </div>
+                <!-- Card Label below (visible by default) -->
+                <div class="mt-2 text-center">
+                    <h6 class="mb-0 text-dark">{{ hospital.name }}</h6>
+                    <span class="badge bg-light text-muted border small">{{ hospital.city }}</span>
+                </div>
+            </div>
+        {% empty %}
+            <!-- Fallback Mock grid of 16 hospitals if database is empty -->
+            {% for i in "1234567891234567" %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="hospital-photo-card">
+                        <img src="{% static 'images/hospital__1.jpeg' %}" alt="Hospital">
+                        <div class="hospital-overlay">
+                            <h5 class="text-white mb-1">Affiliated Hospital {{ forloop.counter }}</h5>
+                            <p class="text-success-light small mb-2"><i class="fa-solid fa-location-dot text-success me-1"></i> Regional Zone {{ i }}</p>
+                            <p class="text-white-50 small mb-3">Multi-speciality organ extraction and surgical center.</p>
+                            <a href="#" class="btn btn-primary-custom btn-sm w-100 py-2">View Organs</a>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-center">
+                        <h6 class="mb-0 text-dark">Affiliated Hospital {{ forloop.counter }}</h6>
+                        <span class="badge bg-light text-muted border small">Zone {{ i }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <!-- Bottom Section: Hospital Registration & Onboarding Form -->
+    <div class="row justify-content-center mt-5 pt-4 border-top">
+        <div class="col-lg-10">
+            <div class="glass-card p-5 bg-white border border-2 border-primary border-opacity-25 rounded-4 shadow">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="p-3 bg-primary bg-opacity-10 rounded-circle text-primary me-3">
+                        <i class="fa-solid fa-building-circle-arrow-right fa-2x"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-primary fw-bold mb-1">Medical Institution Onboarding & Affiliation Request</h3>
+                        <p class="text-muted small mb-0">Apply to connect your hospital node to the LifeLink organ allocation network. Complete all details and upload verification documents for Administrator approval.</p>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="register_hospital">
+                    <fieldset {% if not user.is_authenticated %}disabled{% endif %} style="border: none; padding: 0; margin: 0;">
+
+                    <!-- Section 1: Hospital Details -->
+                    <div class="p-3 mb-4 bg-light rounded border border-light-subtle">
+                        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-hospital me-2"></i>Hospital Identity & Licensing</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="hospital_name" class="form-label small fw-semibold">Hospital Name *</label>
+                                <input type="text" class="form-control form-control-custom" id="hospital_name" name="hospital_name" placeholder="e.g. Sterling Multispecialty Hospital" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="registration_number" class="form-label small fw-semibold">Medical Council Reg. No. *</label>
+                                <input type="text" class="form-control form-control-custom" id="registration_number" name="registration_number" placeholder="MCI-REG-99482" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="hospital_type" class="form-label small fw-semibold">Institution Type *</label>
+                                <select class="form-select form-control-custom" id="hospital_type" name="hospital_type" required>
+                                    <option value="Private">Private</option>
+                                    <option value="Government">Government</option>
+                                    <option value="Trust">Trust / Non-Profit</option>
+                                    <option value="Multispecialty">Multispecialty Center</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Contact & Location -->
+                    <div class="p-3 mb-4 bg-light rounded border border-light-subtle">
+                        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-map-location-dot me-2"></i>Contact Details & Location</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="email" class="form-label small fw-semibold">Official Hospital Email *</label>
+                                <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="admin@hospital.org" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="phone" class="form-label small fw-semibold">Primary Contact Phone *</label>
+                                <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 79 2658 0000" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="emergency_helpline" class="form-label small fw-semibold">Emergency Helpline (24/7)</label>
+                                <input type="tel" class="form-control form-control-custom" id="emergency_helpline" name="emergency_helpline" placeholder="+91 108 / 1800 11 2233">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="address" class="form-label small fw-semibold">Street Address *</label>
+                                <input type="text" class="form-control form-control-custom" id="address" name="address" placeholder="100 Feet Road, Satellite" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="city" class="form-label small fw-semibold">City *</label>
+                                <select class="form-select form-control-custom" id="city" name="city" required>
+                                    <option value="Ahmedabad">Ahmedabad</option>
+                                    <option value="Surat">Surat</option>
+                                    <option value="Vadodara">Vadodara</option>
+                                    <option value="Rajkot">Rajkot</option>
+                                    <option value="Bhavnagar">Bhavnagar</option>
+                                    <option value="Jamnagar">Jamnagar</option>
+                                    <option value="Gandhinagar">Gandhinagar</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="pincode" class="form-label small fw-semibold">Pincode *</label>
+                                <input type="text" class="form-control form-control-custom" id="pincode" name="pincode" placeholder="380015" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Infrastructure & Capacity -->
+                    <div class="p-3 mb-4 bg-light rounded border border-light-subtle">
+                        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-bed-pulse me-2"></i>Infrastructure & Capacity</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="total_beds" class="form-label small fw-semibold">Total Bed Capacity *</label>
+                                <input type="number" class="form-control form-control-custom" id="total_beds" name="total_beds" value="150" min="10" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="icu_beds" class="form-label small fw-semibold">ICU Beds Count *</label>
+                                <input type="number" class="form-control form-control-custom" id="icu_beds" name="icu_beds" value="30" min="2" required>
+                            </div>
+                            <div class="col-md-4 mb-3 d-flex align-items-center pt-3">
+                                <div class="form-check">
+                                    <input class="form-check-input ms-0 me-2" type="checkbox" id="has_transplant_unit" name="has_transplant_unit" value="1" checked>
+                                    <label class="form-check-label fw-semibold text-dark small" for="has_transplant_unit">
+                                        Equipped with Organ Extraction & Surgery Unit
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Authorized Signatory -->
+                    <div class="p-3 mb-4 bg-light rounded border border-light-subtle">
+                        <h6 class="text-primary fw-bold mb-3"><i class="fa-solid fa-user-tie me-2"></i>Authorized Nodal Officer</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="contact_person_name" class="form-label small fw-semibold">Officer Name *</label>
+                                <input type="text" class="form-control form-control-custom" id="contact_person_name" name="contact_person_name" placeholder="Dr. Rajesh Shah" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="contact_person_designation" class="form-label small fw-semibold">Designation *</label>
+                                <input type="text" class="form-control form-control-custom" id="contact_person_designation" name="contact_person_designation" placeholder="Medical Superintendent / Director" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="contact_person_mobile" class="form-label small fw-semibold">Mobile Number *</label>
+                                <input type="tel" class="form-control form-control-custom" id="contact_person_mobile" name="contact_person_mobile" placeholder="+91 98765 43210" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Document Uploads for Admin Verification -->
+                    <div class="p-3 mb-4 bg-warning bg-opacity-10 rounded border border-warning">
+                        <h6 class="text-dark fw-bold mb-2"><i class="fa-solid fa-file-shield text-warning me-2"></i>Mandatory Verification Documents</h6>
+                        <p class="text-muted small mb-3">Administrator will review these uploaded documents to verify authenticity before approving your hospital node.</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="medical_license" class="form-label small fw-semibold">Medical License / NABH Cert *</label>
+                                <input type="file" class="form-control form-control-custom" id="medical_license" name="medical_license" accept=".pdf,.png,.jpg,.jpeg" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="tax_registration_cert" class="form-label small fw-semibold">Govt Reg. / Tax Cert *</label>
+                                <input type="file" class="form-control form-control-custom" id="tax_registration_cert" name="tax_registration_cert" accept=".pdf,.png,.jpg,.jpeg" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="id_proof" class="form-label small fw-semibold">Nodal Officer ID Proof *</label>
+                                <input type="file" class="form-control form-control-custom" id="id_proof" name="id_proof" accept=".pdf,.png,.jpg,.jpeg" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3 shadow fs-5"><i class="fa-solid fa-paper-plane me-2"></i> Submit Onboarding Request to Central Admin</button>
+                    </fieldset>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

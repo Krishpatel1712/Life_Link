@@ -1,0 +1,207 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Organ Inventory | LifeLink Hospital{% endblock %}
+
+{% block page_title %}Organ Inventory & Stock Control{% endblock %}
+
+{% block content %}
+<style>
+    .inventory-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .data-table th {
+        padding: 12px;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .data-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 14px;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+    .badge-blue { background: #0f52ba; }
+    .badge-green { background: #28a745; }
+    .badge-orange { background: #ff9800; }
+    .badge-red { background: #e53935; }
+    
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #444;
+        font-size: 14px;
+    }
+    .form-control-custom {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.3s;
+    }
+    .form-control-custom:focus {
+        border-color: #0f52ba;
+    }
+    .btn-submit {
+        background: #0f52ba;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 10px;
+        transition: background 0.3s;
+    }
+    .btn-submit:hover {
+        background: #0d4bb3;
+    }
+    .inline-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .inline-input {
+        width: 65px;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        text-align: center;
+    }
+    .btn-update-inline {
+        background: #2E7D32;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+</style>
+
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for msg in messages %}
+        <div style="padding: 15px; border-radius: 8px; background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; margin-bottom: 10px;">
+            {{ msg }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="inventory-container">
+    <div class="data-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Organ Name</th>
+                    <th>Blood Group</th>
+                    <th>Stock Count</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Update Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in inventory %}
+                <tr>
+                    <td><strong>{{ item.organ_name }}</strong></td>
+                    <td><span class="badge badge-blue">{{ item.blood_group }}</span></td>
+                    <td><strong>{{ item.quantity }}</strong></td>
+                    <td>
+                        {% if item.status == "Available" %}
+                        <span class="badge badge-green">{{ item.status }}</span>
+                        {% elif item.status == "Low Stock" %}
+                        <span class="badge badge-orange">{{ item.status }}</span>
+                        {% else %}
+                        <span class="badge badge-red">{{ item.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.last_updated|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <form method="POST" action="{% url 'hospital:update_organ_stock' %}" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="organ_id" value="{{ item.id }}">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="inline-input">
+                            <button type="submit" class="btn-update-inline">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: #999; padding: 30px;">No inventory records found. Add an organ on the right.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="data-card">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Add New Stock</h3>
+        <form method="POST" action="{% url 'hospital:add_organ_stock' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Organ Name</label>
+                <select name="organ_name" class="form-control-custom" required>
+                    <option value="" disabled selected>Select organ...</option>
+                    <option value="Heart">Heart</option>
+                    <option value="Kidney">Kidney</option>
+                    <option value="Liver">Liver</option>
+                    <option value="Lung">Lung</option>
+                    <option value="Cornea">Cornea</option>
+                    <option value="Pancreas">Pancreas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Blood Group</label>
+                <select name="blood_group" class="form-control-custom" required>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Initial Quantity</label>
+                <input type="number" name="quantity" min="0" value="0" class="form-control-custom" required>
+            </div>
+            <button type="submit" class="btn-submit">Add to Inventory</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

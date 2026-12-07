@@ -1,0 +1,198 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | {{ hospital.name }}{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="container pt-3">
+    <a href="{% url 'hospitals' %}" class="btn btn-outline-primary rounded-pill px-4 py-2 shadow-sm fw-semibold mb-3">
+        <i class="fa-solid fa-arrow-left me-2"></i> Back to Hospitals Network
+    </a>
+</div>
+
+<div class="container pb-4">
+    <div class="row g-4 scroll-reveal">
+        <!-- Left: Hospital Profile & Organs Inventory -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 bg-white mb-4">
+                {% if hospital.image %}
+                    <img src="{{ hospital.image.url }}" alt="{{ hospital.name }}" class="w-100 rounded-3 mb-4 shadow-sm" style="height: 250px; object-fit: cover;" onerror="this.onerror=null; this.src=(this.src.indexOf('hospitals/') !== -1) ? '/static/images/hospital_1.jpg' : '/static/images/{{ hospital.image }}';">
+                {% else %}
+                    <img src="{% static 'images/hospital_1.jpg' %}" alt="{{ hospital.name }}" class="w-100 rounded-3 mb-4 shadow-sm" style="height: 250px; object-fit: cover;">
+                {% endif %}
+                
+                <h3 class="text-primary mb-3">{{ hospital.name }}</h3>
+                <p class="text-muted">{{ hospital.description }}</p>
+                
+                <hr class="my-3">
+                
+                <p class="mb-2"><i class="fa-solid fa-location-pin text-primary me-2"></i><strong>Address:</strong> {{ hospital.address }}</p>
+                <p class="mb-2"><i class="fa-solid fa-city text-primary me-2"></i><strong>City:</strong> {{ hospital.city }}</p>
+                <p class="mb-2"><i class="fa-solid fa-phone text-primary me-2"></i><strong>Emergency Contact:</strong> {{ hospital.contact_number }}</p>
+                <p class="mb-0"><i class="fa-solid fa-envelope text-primary me-2"></i><strong>Email Desk:</strong> {{ hospital.email }}</p>
+            </div>
+            
+            <!-- Live Organ Counts Inventory -->
+            <div class="glass-card p-4 bg-white">
+                <h4 class="text-success mb-3"><i class="fa-solid fa-square-poll-horizontal me-2"></i>Live Organ Stock</h4>
+                <p class="text-muted small">Real-time database records linked directly to the hospital's pathology labs. Counts are updated instantly when organs are matching/booked.</p>
+                
+                <div class="row g-3 mt-2">
+                    {% for ho in hospital_organs %}
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded border {% if ho.count > 0 %}border-success-subtle bg-success-subtle bg-opacity-10{% else %}border-secondary-subtle bg-light{% endif %} d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 text-dark">{{ ho.organ.name }}</h6>
+                                    <span class="text-muted small">Compatibility profile</span>
+                                </div>
+                                <span class="badge {% if ho.count > 0 %}bg-success{% else %}bg-secondary{% endif %} fs-6 px-3 py-2 rounded-pill shadow-sm">{{ ho.count }}</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-3 text-muted">No stock data available.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- NABL Lab Certification Note -->
+            <div class="glass-card p-3 bg-white mt-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px;">
+                        <i class="fa-solid fa-ribbon fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1 text-success" style="font-size: 0.9rem;">NABL Certified Laboratory</h6>
+                        <span class="d-block text-muted small">All compatibility and matching checks are certified under national pathology standards.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right: Organ Booking Form & Coordination -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 bg-white mb-4">
+                <h3 class="text-primary mb-4"><i class="fa-solid fa-clipboard-list text-success me-2"></i>Emergency Match Request</h3>
+                <p class="text-muted">If you are a clinical coordinator or matching patient requesting one of the available organs, please fill this emergency order form. Submitting will deduct stock and generate an instant tracking code.</p>
+                
+                <form method="POST" class="mt-4">
+                    {% csrf_token %}
+                    <fieldset {% if not user.is_authenticated %}disabled{% endif %} style="border: none; padding: 0; margin: 0;">
+                    <div class="mb-3">
+                        <label for="organ_id" class="form-label">Select Requested Organ</label>
+                        <select class="form-select form-control-custom" id="organ_id" name="organ_id" required>
+                            <option value="" disabled selected>Choose organ from inventory...</option>
+                            {% for ho in hospital_organs %}
+                                {% if ho.count > 0 %}
+                                    <option value="{{ ho.organ.id }}">{{ ho.organ.name }} (Available: {{ ho.count }})</option>
+                                {% else %}
+                                    <option value="{{ ho.organ.id }}" disabled>{{ ho.organ.name }} (OUT OF STOCK)</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="recipient_id" class="form-label">Recipient ID (Auto-generated)</label>
+                            <input type="text" class="form-control form-control-custom" id="recipient_id" name="recipient_id" value="{{ suggested_recipient_id }}" readonly required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="receiving_hospital" class="form-label">Receiving Hospital</label>
+                            <select class="form-select form-control-custom" id="receiving_hospital" name="receiving_hospital" required>
+                                <option value="" disabled selected>Choose destination hospital...</option>
+                                {% for hosp in all_hospitals %}
+                                    <option value="{{ hosp.id }}">{{ hosp.name }} ({{ hosp.city }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="patient_name" class="form-label">Patient Full Name</label>
+                        <input type="text" class="form-control form-control-custom" id="patient_name" name="patient_name" placeholder="Alice Smith" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="patient_email" class="form-label">Patient Email</label>
+                            <input type="email" class="form-control form-control-custom" id="patient_email" name="patient_email" placeholder="alice@email.com" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="patient_phone" class="form-label">Patient Phone</label>
+                            <input type="tel" class="form-control form-control-custom" id="patient_phone" name="patient_phone" placeholder="+91 99887 76655" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="patient_blood_group" class="form-label">Patient Blood Group</label>
+                        <select class="form-select form-control-custom" id="patient_blood_group" name="patient_blood_group" required>
+                            <option value="" disabled selected>Select blood type...</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-circle-check me-2"></i> Book Organ & Generate Tracking</button>
+                    </fieldset>
+                </form>
+
+            </div>
+
+            <!-- Transplant Coordination Desk Card -->
+            <div class="glass-card p-4 bg-white shadow-sm">
+                <h5 class="text-primary mb-3"><i class="fa-solid fa-hospital-user me-2"></i>Transplant Coordination Desk</h5>
+                <p class="text-muted small mb-3">If you need immediate assistance regarding organ transport routing or matching clearance, contact our specialized coordinators.</p>
+                
+                <div class="p-3 rounded border bg-light mb-3">
+                    <h6 class="mb-1 text-dark fw-bold" style="font-size: 0.85rem;"><i class="fa-solid fa-phone-volume text-success me-1"></i>Emergency Liaison</h6>
+                    <span class="d-block text-muted extra-small">24/7 Organ Allocation hotline: <strong>+91 265 244 5566</strong></span>
+                </div>
+                
+                <div class="p-3 rounded border bg-light">
+                    <h6 class="mb-1 text-dark fw-bold" style="font-size: 0.85rem;"><i class="fa-solid fa-clipboard-check text-primary me-1"></i>Verification Check</h6>
+                    <span class="d-block text-muted extra-small">Please ensure patient blood group matching is verified with NABL reports before booking.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Affiliated Doctors Section (Full Width, 4 Doctors in 1 Row) -->
+    <div class="row g-4 mt-2 scroll-reveal">
+        <div class="col-12">
+            <div class="glass-card p-4 bg-white shadow-sm">
+                <h4 class="text-primary mb-3"><i class="fa-solid fa-user-doctor me-2"></i>Medical Specialists & Surgeons</h4>
+                <p class="text-muted small">Registered medical officers and transplant surgeons affiliated with {{ hospital.name }}.</p>
+                
+                <div class="row g-3 mt-2">
+                    {% for doc in doctors %}
+                        <div class="col-md-3 col-sm-6">
+                            <div class="p-3 rounded border bg-light text-center h-100 shadow-sm">
+                                {% if doc.photo %}
+                                    <img src="{% if 'doctor_' in doc.photo.name %}/static/images/{{ doc.photo.name }}{% else %}{{ doc.photo.url }}{% endif %}" alt="{{ doc.name }}" class="rounded-circle mb-2 shadow-sm border border-2 border-primary border-opacity-25" style="width: 90px; height: 90px; object-fit: cover;" onerror="this.onerror=null; this.src='/static/images/doctor_1.jpg';">
+                                {% else %}
+                                    <img src="{% static 'images/doctor_1.jpg' %}" alt="{{ doc.name }}" class="rounded-circle mb-2 shadow-sm border border-2 border-primary border-opacity-25" style="width: 90px; height: 90px; object-fit: cover;">
+                                {% endif %}
+                                <h6 class="mb-1 text-dark fw-bold">{{ doc.name }}</h6>
+                                <span class="badge bg-primary bg-opacity-10 text-primary mb-2">{{ doc.department|default:"Surgeon" }}</span>
+                                <p class="text-muted extra-small mb-1"><i class="fa-solid fa-award me-1"></i>{{ doc.qualification|default:"MD / MS" }}</p>
+                                <p class="text-muted extra-small mb-0"><i class="fa-solid fa-briefcase me-1"></i>{{ doc.experience }} Yrs Experience</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-12 text-center py-3 text-muted small"><i class="fa-solid fa-circle-info me-1"></i>No doctors currently listed for this hospital.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

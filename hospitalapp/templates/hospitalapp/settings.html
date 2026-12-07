@@ -1,0 +1,175 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Hospital Settings | LifeLink{% endblock %}
+
+{% block page_title %}Hospital Profile & Settings{% endblock %}
+
+{% block content %}
+<style>
+    .settings-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        margin-bottom: 25px;
+    }
+    .form-group {
+        margin-bottom: 18px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #444;
+        font-size: 14px;
+    }
+    .form-control-custom {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.3s;
+    }
+    .form-control-custom:focus {
+        border-color: #0f52ba;
+    }
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .btn-submit {
+        background: #0f52ba;
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .btn-submit:hover {
+        background: #0d4bb3;
+    }
+    .profile-card {
+        text-align: center;
+        padding: 30px;
+    }
+    .profile-card img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid #0f52ba;
+        margin-bottom: 15px;
+        object-fit: cover;
+    }
+    .profile-card h3 {
+        color: #333;
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+    .profile-card p {
+        color: #777;
+        font-size: 14px;
+    }
+</style>
+
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for msg in messages %}
+        <div style="padding: 15px; border-radius: 8px; background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; margin-bottom: 10px;">
+            {{ msg }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="settings-container">
+    <div class="data-card">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Update Hospital Profile</h3>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Hospital Name</label>
+                <input type="text" name="name" value="{{ hospital.name }}" class="form-control-custom" required>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" name="city" value="{{ hospital.city }}" class="form-control-custom" required>
+                </div>
+                <div class="form-group">
+                    <label>State</label>
+                    <input type="text" name="state" value="{{ hospital.state|default:'' }}" class="form-control-custom">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address</label>
+                <textarea name="address" rows="3" class="form-control-custom" required>{{ hospital.address }}</textarea>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Contact Phone</label>
+                    <input type="text" name="phone" value="{{ hospital.phone|default:'' }}" class="form-control-custom">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ hospital.email }}" class="form-control-custom" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Total Beds Capacity</label>
+                    <input type="number" name="total_beds" value="{{ hospital.total_beds }}" class="form-control-custom">
+                </div>
+                <div class="form-group">
+                    <label>Available Beds</label>
+                    <input type="number" name="available_beds" value="{{ hospital.available_beds }}" class="form-control-custom">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Website URL</label>
+                <input type="url" name="website" value="{{ hospital.website|default:'' }}" class="form-control-custom">
+            </div>
+
+            <div class="form-group">
+                <label>Hospital Description</label>
+                <textarea name="description" rows="4" class="form-control-custom">{{ hospital.description|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Update Profile Image</label>
+                <input type="file" name="image" class="form-control-custom">
+            </div>
+
+            <button type="submit" class="btn-submit">Save Settings & Changes</button>
+        </form>
+    </div>
+
+    <div>
+        <div class="data-card profile-card">
+            {% if hospital.image %}
+            <img src="{{ hospital.image.url }}" alt="{{ hospital.name }}" onerror="this.onerror=null; this.src='/static/images/hospital_1.jpg';">
+            {% else %}
+            <img src="https://via.placeholder.com/150?text=H" alt="Placeholder" onerror="this.onerror=null; this.src='/static/images/hospital_1.jpg';">
+            {% endif %}
+            <h3>{{ hospital.name }}</h3>
+            <p><i class="fa-solid fa-location-dot"></i> {{ hospital.city }}, {{ hospital.state|default:'' }}</p>
+            <p style="margin-top: 10px; font-size: 13px; color: #555;">{{ hospital.description|truncatewords:20 }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

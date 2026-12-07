@@ -1,0 +1,265 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}
+{% if edit %}Edit Donor{% else %}Add Donor{% endif %}
+{% endblock %}
+
+{% block page_title %}
+{% if edit %}Edit Donor{% else %}Add Donor{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef4fb;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+width:100%;
+max-width:1200px;
+background:white;
+display:grid;
+grid-template-columns:40% 60%;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 15px 35px rgba(0,0,0,.12);
+}
+
+.left{
+background:linear-gradient(135deg,#1565C0,#26A69A);
+color:white;
+padding:50px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.left i{
+font-size:80px;
+margin-bottom:25px;
+}
+
+.left h1{
+font-size:38px;
+margin-bottom:20px;
+}
+
+.left p{
+line-height:1.8;
+font-size:17px;
+}
+
+.right{
+padding:45px;
+}
+
+.right h2{
+color:#1565C0;
+margin-bottom:30px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+.form-group label{
+display:block;
+margin-bottom:8px;
+font-weight:bold;
+}
+
+.form-group input,
+.form-group select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:15px;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+outline:none;
+border-color:#1565C0;
+}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+.checkbox-box{
+border:1px solid #ddd;
+padding:15px;
+border-radius:10px;
+max-height:180px;
+overflow-y:auto;
+}
+
+button{
+width:100%;
+padding:15px;
+border:none;
+background:#1565C0;
+color:white;
+font-size:17px;
+border-radius:10px;
+cursor:pointer;
+margin-top:15px;
+}
+
+button:hover{
+background:#0F4C81;
+}
+
+</style>
+
+<div class="container">
+
+<div class="left">
+
+<i class="fa-solid fa-user-plus"></i>
+
+<h1>Donor Registration</h1>
+
+<p>
+Register verified organ donors for the LifeLink platform.
+The information entered here will be used during emergency organ matching.
+</p>
+
+</div>
+
+<div class="right">
+
+<h2>{% if edit %}Edit Donor Details{% else %}Add Donor{% endif %}</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<div class="form-group">
+
+<label>Full Name</label>
+
+{{ form.full_name }}
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Photo</label>
+
+{{ form.photo }}
+
+</div>
+
+<div class="form-group">
+
+<label>Age</label>
+
+{{ form.age }}
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Gender</label>
+
+{{ form.gender }}
+
+</div>
+
+<div class="form-group">
+
+<label>Blood Group</label>
+
+{{ form.blood_group }}
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Phone</label>
+
+{{ form.phone }}
+
+</div>
+
+<div class="form-group">
+
+<label>Email</label>
+
+{{ form.email }}
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>City</label>
+
+{{ form.city }}
+
+</div>
+
+<div class="form-group">
+
+<label>Select Organs</label>
+
+<div class="checkbox-box">
+
+{{ form.organs }}
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>Status</label>
+
+{{ form.status }}
+
+</div>
+
+<button type="submit">
+
+<i class="fa-solid fa-floppy-disk"></i>
+
+Save Donor
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

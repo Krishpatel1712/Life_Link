@@ -1,0 +1,138 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}
+Hospital Notifications | LifeLink Admin
+{% endblock %}
+
+{% block page_title %}
+Hospital Notifications & Certificate Activity Feed
+{% endblock %}
+
+{% block content %}
+<style>
+.noti-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    border-left: 5px solid #1565C0;
+    transition: 0.3s;
+}
+.noti-card.unread {
+    background: #F0F7FF;
+    border-left-color: #E53935;
+}
+.noti-card:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+.noti-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.tag-new {
+    background: #E53935;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.noti-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+}
+.btn-cert {
+    background: #1565C0;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-cert:hover { background: #0D47A1; color: white; }
+
+.btn-read {
+    background: #E0E0E0;
+    color: #424242;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-read:hover { background: #BDBDBD; color: #212121; }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+    <div>
+        <h2 style="color: #1565C0; font-size: 24px;"><i class="fa-solid fa-bell me-2"></i>Live Hospital Activity Feed</h2>
+        <p style="color: #666; font-size: 14px; margin-bottom: 0;">Instant alerts sent by participating hospitals when issuing organ donation certificates or processing patient orders.</p>
+    </div>
+    {% if unread_count > 0 %}
+    <a href="{% url 'admin:notifications_list' %}?action=mark_all_read" class="btn btn-sm btn-outline-danger" style="padding: 10px 18px; border-radius: 10px; font-weight: 600; background: white; border: 1px solid #E53935; color: #E53935; text-decoration: none;">
+        <i class="fa-solid fa-check-double me-1"></i> Mark All as Read ({{ unread_count }})
+    </a>
+    {% endif %}
+</div>
+
+{% for noti in notifications %}
+<div class="noti-card {% if not noti.is_read %}unread{% endif %}">
+    <div class="noti-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h4 style="font-size: 17px; color: #1565C0; margin-bottom: 0;">{{ noti.title }}</h4>
+            {% if not noti.is_read %}
+                <span class="tag-new"><i class="fa-solid fa-circle-exclamation me-1"></i> UNREAD</span>
+            {% endif %}
+        </div>
+        <span style="font-size: 13px; color: #888;"><i class="fa-solid fa-clock me-1"></i> {{ noti.created_at|date:"M d, Y - h:i A" }}</span>
+    </div>
+
+    <p style="color: #444; font-size: 15px; margin-bottom: 12px; line-height: 1.5;">{{ noti.message }}</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 15px; font-size: 13px; color: #666; background: rgba(0,0,0,0.02); padding: 10px 15px; border-radius: 8px;">
+        {% if noti.hospital_name %}
+            <span><i class="fa-solid fa-hospital text-primary me-1"></i> Hospital: <strong>{{ noti.hospital_name }}</strong></span>
+        {% endif %}
+        {% if noti.donor_name %}
+            <span><i class="fa-solid fa-user-large text-success me-1"></i> Donor: <strong>{{ noti.donor_name }}</strong></span>
+        {% endif %}
+        {% if noti.donation_id %}
+            <span><i class="fa-solid fa-id-card text-warning me-1"></i> Donation ID: <strong style="color: #1565C0;">{{ noti.donation_id }}</strong></span>
+        {% endif %}
+        {% if noti.organ_name %}
+            <span><i class="fa-solid fa-heart-pulse text-danger me-1"></i> Organ: <strong>{{ noti.organ_name }}</strong></span>
+        {% endif %}
+        {% if noti.patient_name %}
+            <span><i class="fa-solid fa-user-injured text-purple me-1"></i> Patient: <strong>{{ noti.patient_name }}</strong></span>
+        {% endif %}
+    </div>
+
+    <div class="noti-actions">
+        <a href="{% url 'admin:certificate_dashboard' %}" class="btn-cert">
+            <i class="fa-solid fa-award"></i> Open Certificate Desk
+        </a>
+        {% if not noti.is_read %}
+            <a href="{% url 'admin:mark_notification_read' noti.id %}" class="btn-read">
+                <i class="fa-solid fa-check"></i> Mark as Read
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div style="text-align: center; padding: 60px; background: white; border-radius: 16px; color: #888;">
+    <i class="fa-solid fa-bell-slash fa-3x mb-3" style="color: #ccc;"></i>
+    <p style="font-size: 16px;">No notifications received from hospitals yet.</p>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink | Register Donor</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #0284c7, #26a69a);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .signup-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .brand-logo {
+            width: 70px;
+            height: 70px;
+            background: #eefdfa;
+            color: #26a69a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 20px auto;
+        }
+
+        .btn-donor {
+            background: #26a69a;
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 12px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-donor:hover {
+            background: #1f857b;
+            color: white;
+        }
+
+        .form-control-custom {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .form-control-custom:focus {
+            border-color: #26a69a;
+            box-shadow: 0 0 0 0.25rem rgba(38, 166, 154, 0.25);
+        }
+
+        .section-header {
+            color: #26a69a;
+            border-bottom: 2px solid #eefdfa;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-card">
+        <div class="text-center">
+            <div class="brand-logo">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h3 class="font-weight-bold" style="font-family: 'Outfit', sans-serif; color: #333;">Create Donor Account</h3>
+            <p class="text-muted mb-4 small">Register a new donor profile to save lives through organ donation registry.</p>
+        </div>
+
+        <!-- Message Alerts -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show py-2 px-3 small" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'donor:signup' %}">
+            {% csrf_token %}
+            
+            <div class="section-header"><i class="fa-solid fa-lock text-primary me-2"></i> Account Credentials</div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label small text-muted">Donor Username</label>
+                    <input type="text" class="form-control form-control-custom" id="username" name="username" placeholder="E.g., donor_rahul" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label small text-muted">Email Address</label>
+                    <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="rahul@example.com" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label small text-muted">Password</label>
+                    <input type="password" class="form-control form-control-custom" id="password" name="password" placeholder="••••••••" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_password" class="form-label small text-muted">Confirm Password</label>
+                    <input type="password" class="form-control form-control-custom" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="section-header"><i class="fa-solid fa-circle-user text-primary me-2"></i> Personal & Clinical Details</div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="full_name" class="form-label small text-muted">Full Legal Name</label>
+                    <input type="text" class="form-control form-control-custom" id="full_name" name="full_name" placeholder="Rahul Patel" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label small text-muted">Phone Number</label>
+                    <input type="tel" class="form-control form-control-custom" id="phone" name="phone" placeholder="+91 99887 76655" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="age" class="form-label small text-muted">Age (Years)</label>
+                    <input type="number" class="form-control form-control-custom" id="age" name="age" min="18" max="100" placeholder="30" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="weight" class="form-label small text-muted">Weight (Kg)</label>
+                    <input type="number" class="form-control form-control-custom" id="weight" name="weight" min="35" max="200" placeholder="70" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="gender" class="form-label small text-muted">Gender</label>
+                    <select class="form-select form-control-custom" id="gender" name="gender" required>
+                        <option value="" disabled selected>Select gender...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="blood_group" class="form-label small text-muted">Blood Group</label>
+                    <select class="form-select form-control-custom" id="blood_group" name="blood_group" required>
+                        <option value="" disabled selected>Select blood group...</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <label for="city" class="form-label small text-muted">Operating City</label>
+                    <select class="form-select form-control-custom" id="city" name="city" required>
+                        <option value="" disabled selected>Select city...</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Ahmedabad">Ahmedabad</option>
+                        <option value="Vadodara">Vadodara</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-donor w-100 py-3 mb-2"><i class="fa-solid fa-user-check me-2"></i> Register Donor Account</button>
+        </form>
+
+        <div class="border-top border-light pt-3 mt-3 text-center">
+            <p class="text-muted small mb-0">Already registered donor? <a href="{% url 'donor:login' %}" class="text-primary font-weight-bold text-decoration-none">Log In here</a></p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

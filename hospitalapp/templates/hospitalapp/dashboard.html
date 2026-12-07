@@ -1,0 +1,255 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Hospital Dashboard | LifeLink{% endblock %}
+
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<style>
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    .metric-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-left: 5px solid #0f52ba;
+    }
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+    }
+    .metric-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+    }
+    .metric-info h3 {
+        font-size: 28px;
+        margin: 0;
+        color: #333;
+    }
+    .metric-info p {
+        margin: 0;
+        color: #777;
+        font-size: 14px;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+    .icon-donors { background: linear-gradient(135deg, #0f52ba, #1e90ff); }
+    .card-donors { border-left-color: #0f52ba; }
+    .icon-patients { background: linear-gradient(135deg, #2E7D32, #66BB6A); }
+    .card-patients { border-left-color: #2E7D32; }
+    .icon-inventory { background: linear-gradient(135deg, #FF8F00, #FFC107); }
+    .card-inventory { border-left-color: #FF8F00; }
+    .icon-requests { background: linear-gradient(135deg, #D84315, #FF7043); }
+    .card-requests { border-left-color: #D84315; }
+    .icon-appointments { background: linear-gradient(135deg, #6A1B9A, #AB47BC); }
+    .card-appointments { border-left-color: #6A1B9A; }
+
+    .section-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    .card-header h3 {
+        margin: 0;
+        font-size: 18px;
+        color: #333;
+    }
+    .btn-view-all {
+        font-size: 13px;
+        color: #0f52ba;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .btn-view-all:hover {
+        text-decoration: underline;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .data-table th {
+        padding: 12px;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .data-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 14px;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+    .badge-blue { background: #0f52ba; }
+    .badge-orange { background: #ff9800; }
+    .badge-green { background: #28a745; }
+</style>
+
+<div class="metrics-grid">
+    <a href="{% url 'hospital:donors' %}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card card-donors">
+            <div class="metric-icon icon-donors">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="metric-info">
+                <h3>{{ local_donors_count }}</h3>
+                <p>City Donors</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'hospital:patients' %}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card card-patients">
+            <div class="metric-icon icon-patients">
+                <i class="fa-solid fa-user-injured"></i>
+            </div>
+            <div class="metric-info">
+                <h3>{{ patients_count }}</h3>
+                <p>Patients Booked</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'hospital:organ_inventory' %}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card card-inventory">
+            <div class="metric-icon icon-inventory">
+                <i class="fa-solid fa-circle-h"></i>
+            </div>
+            <div class="metric-info">
+                <h3>{{ organs_in_stock }}</h3>
+                <p>Organs in Stock</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'hospital:organ_requests' %}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card card-requests">
+            <div class="metric-icon icon-requests">
+                <i class="fa-solid fa-rotate"></i>
+            </div>
+            <div class="metric-info">
+                <h3>{{ requests_count }}</h3>
+                <p>Incoming Requests</p>
+            </div>
+        </div>
+    </a>
+    <a href="{% url 'hospital:appointments' %}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card card-appointments">
+            <div class="metric-icon icon-appointments">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="metric-info">
+                <h3>{{ appointments_count }}</h3>
+                <p>Appointments</p>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="section-grid">
+    <div class="data-card">
+        <div class="card-header">
+            <h3>Recent Organ Requests</h3>
+            <a href="{% url 'hospital:organ_requests' %}" class="btn-view-all">View All</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tracking ID</th>
+                    <th>Patient</th>
+                    <th>Organ</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in recent_requests %}
+                <tr>
+                    <td><strong>{{ req.tracking_id }}</strong></td>
+                    <td>{{ req.patient_name }}</td>
+                    <td><span class="badge badge-blue">{{ req.organ_name }}</span></td>
+                    <td><span class="badge badge-orange">{{ req.status }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #999; padding: 30px;">No requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="data-card">
+        <div class="card-header">
+            <h3>Upcoming Appointments</h3>
+            <a href="{% url 'hospital:appointments' %}" class="btn-view-all">View All</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date & Time</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in recent_appointments %}
+                <tr>
+                    <td><strong>{{ appt.patient_name }}</strong></td>
+                    <td>{{ appt.date }} {{ appt.time }}</td>
+                    <td>{{ appt.doctor.name }}</td>
+                    <td><span class="badge badge-green">{{ appt.status }}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{% url 'hospital:complete_appointment' appt.pk %}" class="badge badge-green" style="text-decoration: none; border: none; cursor: pointer;"><i class="fa-solid fa-check me-1"></i> Complete</a>
+                            <a href="{% url 'hospital:cancel_appointment' appt.pk %}" class="badge" style="background-color: #dc3545; text-decoration: none; border: none; cursor: pointer;"><i class="fa-solid fa-xmark me-1"></i> Cancel</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #999; padding: 30px;">No upcoming appointments.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

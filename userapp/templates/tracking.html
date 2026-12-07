@@ -1,0 +1,188 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Track Organ Transport{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Tracking -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1504813184591-01552ff75805?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Logistics Ticker</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Active Transit Tracking</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Track the real-time logistical status of donor organs from departure laboratory to recipient transplant room.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Tracking -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1631815541572-455b57d54024?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Routing</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Dynamic Route Optimization</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Our routing algorithms calculate the fastest pathways to ensure the shortest transit duration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Tracking -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1551601651-2a8555f1a136?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Sensory Data</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Cold-Chain Temperature Alerts</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Continuous sensor tracking ensures that the organ remains in viable clinical temperature ranges during transport.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Tracking ID Input Search -->
+    <div class="row justify-content-center mb-5 scroll-reveal">
+        <div class="col-md-8">
+            <div class="glass-card p-4 bg-white text-center">
+                <h3 class="text-primary mb-3"><i class="fa-solid fa-route text-success me-2"></i>Live Tracker Enquiry</h3>
+                <p class="text-muted">Enter your unique 12-character LifeChain Tracking ID (e.g., LL-ABCD-1234) below to view active transportation progress.</p>
+                
+                <form method="POST" action="{% url 'tracking' %}" class="mt-4">
+                    {% csrf_token %}
+                    <div class="input-group mb-3 max-width-md mx-auto" style="max-width: 600px;">
+                        <span class="input-group-text bg-light text-primary border-end-0"><i class="fa-solid fa-barcode"></i></span>
+                        <input type="text" class="form-control form-control-lg form-control-custom border-start-0 fs-5" name="tracking_id" placeholder="LL-XXXX-XXXX" value="{{ order.tracking_id }}" required>
+                        <button class="btn btn-primary-custom px-4" type="submit"><i class="fa-solid fa-search"></i> Track</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Results / Status Visualizer -->
+    {% if order %}
+        <div class="row g-4 justify-content-center scroll-reveal">
+            <!-- Left: Logistics & Recipient details -->
+            <div class="col-md-4">
+                <div class="glass-card p-4 bg-white h-100">
+                    <h4 class="text-primary mb-4 border-bottom pb-2"><i class="fa-solid fa-circle-info text-success me-2"></i>Order Context</h4>
+                    
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Tracking ID</span>
+                        <strong class="fs-5 text-dark">{{ order.tracking_id }}</strong>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Organ Transported</span>
+                        <strong class="text-primary"><i class="fa-solid fa-lungs-virus"></i> {{ order.organ_name }}</strong>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Origin Hospital</span>
+                        <strong class="text-dark">{{ order.hospital.name }} ({{ order.hospital.city }})</strong>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Recipient Name</span>
+                        <strong class="text-dark">{{ order.patient_name }} (Blood Group: {{ order.patient_blood_group }})</strong>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Contact Phone</span>
+                        <strong class="text-dark">{{ order.patient_phone }}</strong>
+                    </div>
+
+                    <div class="mb-0">
+                        <span class="text-muted small d-block">Current Location</span>
+                        <span class="badge bg-success p-2 mt-1"><i class="fa-solid fa-location-crosshairs"></i> {{ order.current_location }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Dynamic Timeline -->
+            <div class="col-md-6">
+                <div class="glass-card p-4 bg-white">
+                    <h4 class="text-primary mb-4 border-bottom pb-2"><i class="fa-solid fa-road-barrier text-success me-2"></i>Transit Progress</h4>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress mb-4" style="height: 12px; border-radius: 6px;">
+                        {% if order.status == 'Order Placed' %}
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                        {% elif order.status == 'Surgical Prep' %}
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                        {% elif order.status == 'In Transit' %}
+                            <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                        {% elif order.status == 'Delivered' %}
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Visual Timeline -->
+                    <div class="tracking-timeline">
+                        <!-- Step 1: Order Placed -->
+                        <div class="timeline-item {% if order.status == 'Order Placed' %}active{% elif order.status != 'Order Placed' %}completed{% endif %}">
+                            <h5 class="mb-1 text-dark">Order Placed & Registered</h5>
+                            <p class="text-muted small mb-0">Organ requested. Tracking ID created. Allocation records saved in LifeChain network.</p>
+                            <span class="text-muted small d-block mt-1"><i class="fa-regular fa-clock text-primary"></i> Scheduled: {{ order.created_at|date:"D, d M Y H:i" }}</span>
+                        </div>
+
+                        <!-- Step 2: Surgical Prep -->
+                        <div class="timeline-item {% if order.status == 'Surgical Prep' %}active{% elif order.status == 'In Transit' or order.status == 'Delivered' %}completed{% endif %}">
+                            <h5 class="mb-1 text-dark">Extraction & Surgical Prep</h5>
+                            <p class="text-muted small mb-0">Donor organ surgically extracted, analyzed at pathology lab, and packed in cold storage box.</p>
+                        </div>
+
+                        <!-- Step 3: In Transit -->
+                        <div class="timeline-item {% if order.status == 'In Transit' %}active{% elif order.status == 'Delivered' %}completed{% endif %}">
+                            <h5 class="mb-1 text-dark">Organ In Transit</h5>
+                            <p class="text-muted small mb-0">Organ package loaded into a temperature-controlled transit carrier. Moving towards recipient surgical center.</p>
+                        </div>
+
+                        <!-- Step 4: Delivered -->
+                        <div class="timeline-item {% if order.status == 'Delivered' %}active{% endif %}">
+                            <h5 class="mb-1 text-dark">Delivered at Destination</h5>
+                            <p class="text-muted small mb-0">Transit package safely received by destination medical staff. Ready for transplant surgery.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Recipients{% endblock %}
+{% block page_title %}Recipient Management{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h2>Recipient Management</h2>
+    <a href="{% url 'admin:add_recipient' %}" class="add-btn">
+        <i class="fa-solid fa-plus"></i> Add Recipient
+    </a>
+</div>
+
+<div class="cards">
+{% for recipient in recipients %}
+<div class="card">
+    <div class="top">
+        <i class="fa-solid fa-user-injured"></i>
+        <h2>{{ recipient.full_name }}</h2>
+    </div>
+    <div class="content">
+        <p class="info"><i class="fa-solid fa-heart"></i> Needs: {{ recipient.organ_needed }}</p>
+        <p class="info"><i class="fa-solid fa-droplet"></i> {{ recipient.blood_group }}</p>
+        <p class="info"><i class="fa-solid fa-hospital"></i> {{ recipient.hospital.name }}</p>
+        <p class="info"><i class="fa-solid fa-location-dot"></i> {{ recipient.city }}</p>
+        <p class="info"><i class="fa-solid fa-phone"></i> {{ recipient.phone }}</p>
+        <p>
+            <a href="{% url 'admin:toggle_recipient_status' recipient.id %}" style="text-decoration:none;" title="Click to toggle status">
+                {% if recipient.status == "Active" %}
+                <span class="badge approved" style="cursor:pointer;">Active <i class="fa-solid fa-arrows-rotate ms-1"></i></span>
+                {% elif recipient.status == "Pending" %}
+                <span class="badge pending" style="cursor:pointer;">Pending <i class="fa-solid fa-arrows-rotate ms-1"></i></span>
+                {% else %}
+                <span class="badge rejected" style="cursor:pointer;">{{ recipient.status|default:"Deactive" }} <i class="fa-solid fa-arrows-rotate ms-1"></i></span>
+                {% endif %}
+            </a>
+        </p>
+        <div class="buttons">
+            <a href="{% url 'admin:edit_recipient' recipient.id %}" class="edit">Edit</a>
+            <a href="{% url 'admin:delete_recipient' recipient.id %}" class="delete"
+               onclick="return confirm('Delete this recipient?');">Delete</a>
+        </div>
+    </div>
+</div>
+{% empty %}
+<h2>No Recipients Added Yet.</h2>
+{% endfor %}
+</div>
+
+<style>
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;}
+.page-header h2{color:#0F4C81;font-size:28px;}
+.add-btn{background:#1565C0;color:white;padding:14px 25px;border-radius:10px;text-decoration:none;font-weight:600;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:25px;}
+.card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.08);transition:.35s;}
+.card:hover{transform:translateY(-8px);}
+.top{background:linear-gradient(135deg,#7B1FA2,#1565C0);padding:25px;text-align:center;color:white;}
+.top i{font-size:50px;margin-bottom:10px;}
+.content{padding:20px;}
+.info{margin:10px 0;color:#555;}
+.info i{width:25px;color:#1565C0;}
+.badge{display:inline-block;padding:7px 16px;border-radius:25px;font-size:13px;font-weight:bold;color:white;}
+.approved{background:#28a745;}
+.pending{background:#ff9800;}
+.rejected{background:#e53935;}
+.buttons{display:flex;gap:10px;margin-top:15px;}
+.buttons a{text-decoration:none;color:white;padding:10px 18px;border-radius:8px;font-size:14px;}
+.edit{background:#2E7D32;}
+.delete{background:#E53935;}
+</style>
+
+{% endblock %}

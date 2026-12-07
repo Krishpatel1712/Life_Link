@@ -1,0 +1,49 @@
+{% extends 'donorapp/donor_base.html' %}
+{% load static %}
+
+{% block donor_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <h3 class="text-primary mb-3"><i class="fa-solid fa-hand-holding-heart text-success me-2"></i>Organ Donation Registration</h3>
+    <p class="text-muted small">Submit your formal consent to donate an organ. Once submitted, our regional medical panel will review the clinical parameters and schedule a screening appointment at your nearest hospital.</p>
+    
+    <hr class="my-3">
+    
+    <form method="POST" action="{% url 'donor:donate_organ' %}">
+        {% csrf_token %}
+        
+        <div class="mb-4">
+            <label for="organ_id" class="form-label font-weight-bold">Select Organ for Consent</label>
+            <select class="form-select form-control-custom" id="organ_id" name="organ_id" required>
+                <option value="" disabled selected>Choose organ...</option>
+                {% for organ in organs %}
+                    <option value="{{ organ.id }}">{{ organ.name }}</option>
+                {% endfor %}
+            </select>
+            <small class="text-muted d-block mt-2">You can register consents for multiple organs. Submit a separate registration form for each organ.</small>
+        </div>
+        
+        <div class="mb-4">
+            <label for="medical_conditions" class="form-label font-weight-bold">Organ-Specific Health Questionnaire</label>
+            <textarea class="form-control form-control-custom" id="medical_conditions" name="medical_conditions" rows="4" placeholder="Please specify if you have had any previous medical conditions, injuries, or surgeries specifically affecting this organ. E.g., for Cornea: specify eye diseases, laser surgeries. For Kidney: kidney stones history." required></textarea>
+        </div>
+        
+        <div class="p-3 mb-4 rounded border border-warning bg-warning bg-opacity-5">
+            <h6 class="text-warning mb-2 font-weight-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Legal Declaration & Consent</h6>
+            <div class="form-check text-start">
+                <input class="form-check-input" type="checkbox" id="legal_consent_1" required>
+                <label class="form-check-label text-muted small" for="legal_consent_1">
+                    I declare that I am voluntarily registering to donate my selected organ, and all statements regarding my clinical history and parameters are accurate.
+                </label>
+            </div>
+            <div class="form-check text-start mt-2">
+                <input class="form-check-input" type="checkbox" id="legal_consent_2" required>
+                <label class="form-check-label text-muted small" for="legal_consent_2">
+                    I understand that registration is subject to a medical validation assessment, laboratory testing, and approval by a certified practitioner.
+                </label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-square-plus me-2"></i> Register Donation Consent</button>
+    </form>
+</div>
+{% endblock %}

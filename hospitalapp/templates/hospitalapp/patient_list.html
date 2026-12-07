@@ -1,0 +1,80 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Patients | LifeLink Hospital{% endblock %}
+
+{% block page_title %}Patient Bookings & Records{% endblock %}
+
+{% block content %}
+<style>
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .data-table th {
+        padding: 12px;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .data-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 14px;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+    .badge-blue { background: #0f52ba; }
+    .badge-purple { background: #6A1B9A; }
+    .badge-orange { background: #ff9800; }
+</style>
+
+<div class="data-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patient Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Blood Group</th>
+                <th>Organ Booked</th>
+                <th>Booking Tracking ID</th>
+                <th>Status</th>
+                <th>Booking Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td><strong>{{ patient.patient_name }}</strong></td>
+                <td>{{ patient.patient_phone }}</td>
+                <td>{{ patient.patient_email }}</td>
+                <td><span class="badge badge-purple">{{ patient.patient_blood_group }}</span></td>
+                <td><span class="badge badge-blue">{{ patient.organ_name }}</span></td>
+                <td><code>{{ patient.tracking_id }}</code></td>
+                <td><span class="badge badge-orange">{{ patient.status }}</span></td>
+                <td>{{ patient.created_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: #999; padding: 30px;">No patient bookings found at this hospital.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

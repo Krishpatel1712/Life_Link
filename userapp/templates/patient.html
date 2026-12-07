@@ -1,0 +1,916 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Patient Matching Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Custom Modern Design Tokens for Patient Portal Form & Notes */
+    .patient-portal-card {
+        background: #ffffff;
+        border: 1px solid rgba(16, 185, 129, 0.12);
+        border-radius: 20px;
+        box-shadow: 0 12px 35px -8px rgba(2, 132, 199, 0.08), 0 4px 12px -2px rgba(16, 185, 129, 0.05);
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .tab-segmented-wrapper {
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 12px;
+        display: flex;
+        gap: 6px;
+    }
+    
+    .tab-segmented-btn {
+        flex: 1;
+        padding: 10px 16px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.92rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .tab-segmented-btn:hover {
+        color: #0284c7;
+    }
+    
+    .tab-segmented-btn.active {
+        background: linear-gradient(135deg, #0284c7, #10b981);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    }
+    
+    .form-block-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-block-card:hover {
+        border-color: rgba(2, 132, 199, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+    
+    .form-block-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+    
+    .form-block-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: white;
+    }
+    
+    .icon-blue { background: linear-gradient(135deg, #0284c7, #0284c7); }
+    .icon-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .icon-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    
+    .form-control-enhanced {
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.93rem;
+        transition: all 0.25s ease;
+        background-color: #ffffff;
+    }
+    
+    .form-control-enhanced:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+        outline: none;
+    }
+    
+    .note-card {
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+        border-left: 5px solid;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .note-card:hover {
+        transform: translateX(4px);
+    }
+    
+    .note-same-city {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(16, 185, 129, 0.12));
+        border-left-color: #10b981;
+        border-top: 1px solid rgba(16, 185, 129, 0.2);
+        border-right: 1px solid rgba(16, 185, 129, 0.2);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .note-secondary-zone {
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.06), rgba(2, 132, 199, 0.12));
+        border-left-color: #0284c7;
+        border-top: 1px solid rgba(2, 132, 199, 0.2);
+        border-right: 1px solid rgba(2, 132, 199, 0.2);
+        border-bottom: 1px solid rgba(2, 132, 199, 0.2);
+    }
+    
+    .note-ocr-ai {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.07), rgba(99, 102, 241, 0.14));
+        border-left-color: #8b5cf6;
+        border-top: 1px solid rgba(139, 92, 246, 0.2);
+        border-right: 1px solid rgba(139, 92, 246, 0.2);
+        border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    .pulsing-dot {
+        width: 10px;
+        height: 10px;
+        background-color: #10b981;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        animation: pulseDot 1.8s infinite;
+    }
+    
+    @keyframes pulseDot {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    .upload-dropzone {
+        border: 2px dashed #0284c7;
+        border-radius: 14px;
+        padding: 24px;
+        background: rgba(2, 132, 199, 0.02);
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .upload-dropzone:hover {
+        background: rgba(2, 132, 199, 0.06);
+        border-color: #0369a1;
+    }
+</style>
+{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Patient -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Allocation Desk</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Patient Allocation Desk</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Query our network database for matching organs using clinical parameters or medical report uploads.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Patient -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1538108149393-fbfd818d59fa?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Clinical Integrity</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Advanced Compatibility Checks</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Compare donor-recipient diagnostic metrics instantly to guarantee safe, optimal matches.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Patient -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Ethical Priority</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Priority-First Allocation</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">An ethical, transparent waitlist ranking framework determined strictly by clinical urgency.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Matching Portal Selector -->
+    <div class="row g-4 mb-5 overflow-hidden align-items-start">
+        <!-- Form Area (Left) -->
+        <div class="col-lg-7 reveal-left-zoom">
+            <div class="patient-portal-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                        <h4 class="text-dark fw-bold mb-1">
+                            <i class="fa-solid fa-notes-medical text-success me-2"></i>Match Query Desk
+                        </h4>
+                        <p class="text-muted small mb-0">Search active organ inventory with prioritized location matching.</p>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                        <i class="fa-solid fa-bolt me-1"></i> Live Registry
+                    </span>
+                </div>
+
+                <!-- Tab Controls -->
+                <div class="tab-segmented-wrapper mb-4">
+                    <button id="tab-manual" class="tab-segmented-btn active">
+                        <i class="fa-solid fa-keyboard"></i> Clinical Form
+                    </button>
+                    <button id="tab-report" class="tab-segmented-btn">
+                        <i class="fa-solid fa-file-arrow-up"></i> Lab Report Upload
+                    </button>
+                </div>
+
+                <!-- Form A: Manual Form -->
+                <div id="form-manual-container">
+                    <form method="POST" action="{% url 'patient_portal' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="search_type" value="manual">
+                        <fieldset {% if not user.is_authenticated %}disabled{% endif %} style="border: none; padding: 0; margin: 0;">
+
+                        <!-- Section 1: Patient Identity & Contact -->
+                        <div class="form-block-card">
+                            <div class="form-block-header">
+                                <div class="form-block-icon icon-blue">
+                                    <i class="fa-solid fa-address-card"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">1. Personal & Contact Details</h6>
+                                    <span class="text-muted small">Recipient identification metrics</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="full_name" class="form-label small fw-semibold text-secondary">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-enhanced" id="full_name"
+                                        name="full_name" placeholder="e.g. John Doe" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label small fw-semibold text-secondary">Gender <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="gender" name="gender" required>
+                                        <option value="" disabled selected>Select gender...</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label small fw-semibold text-secondary">Mobile No. <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control form-control-enhanced" id="phone" name="phone"
+                                        placeholder="+91 98765 43210" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label small fw-semibold text-secondary">Email ID <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control form-control-enhanced" id="email" name="email"
+                                        placeholder="patient@example.com" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="id_proof" class="form-label small fw-semibold text-secondary">Govt. ID Proof (Aadhaar / Voter / Passport) <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control form-control-enhanced" id="id_proof"
+                                    name="id_proof" accept="image/*,application/pdf" required>
+                                <span class="form-text text-muted small">Upload clear photo or PDF scan of identity card.</span>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Address & Location -->
+                        <div class="form-block-card">
+                            <div class="form-block-header">
+                                <div class="form-block-icon icon-green">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">2. Address & Priority Location</h6>
+                                    <span class="text-muted small">Location determines city-priority matching</span>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="address" class="form-label small fw-semibold text-secondary">Street Address <span class="text-danger">*</span></label>
+                                <textarea class="form-control form-control-enhanced" id="address" name="address" rows="2"
+                                    placeholder="House/Flat No., Street, Area..." required></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="city" class="form-label small fw-semibold text-secondary">City (Priority Filter) <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="city" name="city" required>
+                                        <option value="" disabled selected>Select city...</option>
+                                        <option value="Mumbai" {% if selected_city == 'Mumbai' %}selected{% endif %}>Mumbai</option>
+                                        <option value="Delhi" {% if selected_city == 'Delhi' %}selected{% endif %}>Delhi</option>
+                                        <option value="Bangalore" {% if selected_city == 'Bangalore' %}selected{% endif %}>Bangalore</option>
+                                        <option value="Ahmedabad" {% if selected_city == 'Ahmedabad' %}selected{% endif %}>Ahmedabad</option>
+                                        <option value="Vadodara" {% if selected_city == 'Vadodara' %}selected{% endif %}>Vadodara</option>
+                                        <option value="Pune" {% if selected_city == 'Pune' %}selected{% endif %}>Pune</option>
+                                        <option value="Chennai" {% if selected_city == 'Chennai' %}selected{% endif %}>Chennai</option>
+                                        <option value="Hyderabad" {% if selected_city == 'Hyderabad' %}selected{% endif %}>Hyderabad</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="pincode" class="form-label small fw-semibold text-secondary">Pincode <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-enhanced" id="pincode"
+                                        name="pincode" placeholder="e.g. 380001" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Clinical & Medical Parameters -->
+                        <div class="form-block-card">
+                            <div class="form-block-header">
+                                <div class="form-block-icon icon-rose">
+                                    <i class="fa-solid fa-heart-pulse"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">3. Clinical Organ Metrics</h6>
+                                    <span class="text-muted small">Required organ & biological compatibility</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="organ_name" class="form-label small fw-semibold text-secondary">Organ Needed <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="organ_name" name="organ_name" required>
+                                        <option value="" disabled selected>Select organ...</option>
+                                        {% for organ in organs %}
+                                        <option value="{{ organ.name }}" {% if selected_organ == organ.name %}selected{% endif %}>{{ organ.name }}</option>
+                                        {% empty %}
+                                        <option value="Kidney">Kidney</option>
+                                        <option value="Heart">Heart</option>
+                                        <option value="Liver">Liver</option>
+                                        <option value="Lung">Lung</option>
+                                        <option value="Pancreas">Pancreas</option>
+                                        <option value="Cornea">Cornea</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="blood_group" class="form-label small fw-semibold text-secondary">Blood Group <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="blood_group" name="blood_group" required>
+                                        <option value="" disabled selected>Select blood type...</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="age" class="form-label small fw-semibold text-secondary">Age (Years) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-enhanced" id="age" name="age"
+                                        min="1" max="100" placeholder="42" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="weight" class="form-label small fw-semibold text-secondary">Weight (KG) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control-enhanced" id="weight"
+                                        name="weight" min="5" max="250" placeholder="68" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="existing_diseases" class="form-label small fw-semibold text-secondary">Existing Conditions / Diseases</label>
+                                <textarea class="form-control form-control-enhanced" id="existing_diseases"
+                                    name="existing_existing_diseases" rows="2"
+                                    placeholder="e.g. Hypertension, Diabetes Type 2, Chronic Kidney Disease..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="allergies" class="form-label small fw-semibold text-secondary">Known Allergies</label>
+                                    <input type="text" class="form-control form-control-enhanced" id="allergies"
+                                        name="allergies" placeholder="e.g. Penicillin, Latex, None">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="emergency_contact" class="form-label small fw-semibold text-secondary">Emergency Contact <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-enhanced" id="emergency_contact"
+                                        name="emergency_contact"
+                                        placeholder="Name & Contact No." required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 shadow fs-6 fw-bold">
+                            <i class="fa-solid fa-magnifying-glass-location me-2"></i> Register Patient & Query Matches
+                        </button>
+                        </fieldset>
+                    </form>
+                </div>
+
+                <!-- Form B: Report Upload Form -->
+                <div id="form-report-container" class="d-none">
+                    <form method="POST" action="{% url 'patient_portal' %}" enctype="multipart/form-data" id="report-upload-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="search_type" value="report">
+                        <fieldset {% if not user.is_authenticated %}disabled{% endif %} style="border: none; padding: 0; margin: 0;">
+
+                        <div class="form-block-card">
+                            <div class="form-block-header">
+                                <div class="form-block-icon icon-blue">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Select Organ & Target Location</h6>
+                                    <span class="text-muted small">Specify search targets for automated scanning</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="organ_name_rep" class="form-label small fw-semibold text-secondary">Requested Organ <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="organ_name_rep" name="organ_name" required>
+                                        <option value="" disabled selected>Select organ...</option>
+                                        {% for organ in organs %}
+                                        <option value="{{ organ.name }}" {% if selected_organ == organ.name %}selected{% endif %}>{{ organ.name }}</option>
+                                        {% empty %}
+                                        <option value="Kidney">Kidney</option>
+                                        <option value="Heart">Heart</option>
+                                        <option value="Liver">Liver</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="city_rep" class="form-label small fw-semibold text-secondary">Patient City <span class="text-danger">*</span></label>
+                                    <select class="form-select form-control-enhanced" id="city_rep" name="city" required>
+                                        <option value="" disabled selected>Select city...</option>
+                                        <option value="Mumbai" {% if selected_city == 'Mumbai' %}selected{% endif %}>Mumbai</option>
+                                        <option value="Delhi" {% if selected_city == 'Delhi' %}selected{% endif %}>Delhi</option>
+                                        <option value="Bangalore" {% if selected_city == 'Bangalore' %}selected{% endif %}>Bangalore</option>
+                                        <option value="Ahmedabad" {% if selected_city == 'Ahmedabad' %}selected{% endif %}>Ahmedabad</option>
+                                        <option value="Vadodara" {% if selected_city == 'Vadodara' %}selected{% endif %}>Vadodara</option>
+                                        <option value="Pune" {% if selected_city == 'Pune' %}selected{% endif %}>Pune</option>
+                                        <option value="Chennai" {% if selected_city == 'Chennai' %}selected{% endif %}>Chennai</option>
+                                        <option value="Hyderabad" {% if selected_city == 'Hyderabad' %}selected{% endif %}>Hyderabad</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="upload-dropzone mb-4">
+                            <i class="fa-solid fa-file-pdf text-primary mb-3" style="font-size: 2.5rem;"></i>
+                            <h6 class="fw-bold text-dark mb-1">Upload Diagnostic Lab Report</h6>
+                            <p class="text-muted small mb-3">Supports JPG, PNG images or PDF lab reports</p>
+                            <input class="form-control form-control-enhanced" type="file" id="report_file"
+                                name="report_file" accept="image/*,application/pdf" required>
+                        </div>
+
+                        <!-- Scan loading overlay simulation -->
+                        <div id="scan-loading-indicator" class="d-none mb-3 p-3 bg-light rounded text-center border">
+                            <div class="spinner-border text-success spinner-border-sm mb-2" role="status"></div>
+                            <h6 class="mb-1 text-success font-weight-bold">Parsing Diagnostics...</h6>
+                            <p class="text-muted small mb-0">Extracting clinical values and matching compatibility data.</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 shadow fs-6 fw-bold" id="btn-report-submit">
+                            <i class="fa-solid fa-microscope me-2"></i> Scan Report & Find Matches
+                        </button>
+                        </fieldset>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Info / Notes Area (Right) -->
+        <div class="col-lg-5 d-flex flex-column gap-4">
+            <!-- Box 1: Matching Protocol & Notes -->
+            <div class="patient-portal-card p-4 reveal-right-zoom">
+                <div>
+                    <!-- Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="pulsing-dot"></span>
+                            <div>
+                                <h5 class="text-dark fw-bold mb-0">Matching Protocol & Notes</h5>
+                                <span class="text-muted small">Algorithmic allocation rules & guidelines</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill small">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Protocol v2.4
+                        </span>
+                    </div>
+
+                    <!-- Step 1: Same City Priority -->
+                    <div class="note-card note-same-city mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-house-medical-flag"></i>
+                                </div>
+                                <h6 class="fw-bold text-success mb-0">High Priority: Same City</h6>
+                            </div>
+                            <span class="badge bg-success text-white px-2 py-1 rounded-pill small">Tier 1</span>
+                        </div>
+                        <p class="text-muted small mb-2 ms-4 ps-2">
+                            Available organ stocks in hospitals located within the patient's selected city are automatically prioritized at the top of search results.
+                        </p>
+                        <div class="ms-4 ps-2">
+                            <span class="badge bg-white text-success border border-success-subtle px-2 py-1 rounded small">
+                                <i class="fa-solid fa-stopwatch me-1"></i> Cold Ischemia Protection (&lt; 2h Transit)
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Regional Corridor Match -->
+                    <div class="note-card note-secondary-zone mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                </div>
+                                <h6 class="fw-bold text-primary mb-0">Secondary Match: Regional Zones</h6>
+                            </div>
+                            <span class="badge bg-primary text-white px-2 py-1 rounded-pill small">Tier 2</span>
+                        </div>
+                        <p class="text-muted small mb-2 ms-4 ps-2">
+                            If no local stock exists, the system instantly queries verified partner institutions in neighboring regional zones with rapid logistics routing.
+                        </p>
+                        <div class="ms-4 ps-2">
+                            <span class="badge bg-white text-primary border border-primary-subtle px-2 py-1 rounded small">
+                                <i class="fa-solid fa-route me-1"></i> Green Corridor Logistics Tracking
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Smart AI Report Scanning -->
+                    <div class="note-card note-ocr-ai mb-0">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem; background: #8b5cf6;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </div>
+                                <h6 class="fw-bold mb-0" style="color: #7c3aed;">Smart AI Lab Report Scanner</h6>
+                            </div>
+                            <span class="badge text-white px-2 py-1 rounded-pill small" style="background: #7c3aed;">AI Feature</span>
+                        </div>
+                        <p class="text-muted small mb-2 ms-4 ps-2">
+                            Upload a photo or PDF of your clinical diagnostics under the <strong>Lab Reports tab</strong>. Our OCR engine parses blood groups and metrics automatically.
+                        </p>
+                        <div class="ms-4 ps-2">
+                            <span class="badge bg-white border px-2 py-1 rounded small" style="color: #7c3aed; border-color: rgba(139, 92, 246, 0.3) !important;">
+                                <i class="fa-solid fa-microscope me-1"></i> Automated ABO Compatibility Extraction
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Box 2: System Stats & Helpline -->
+            <div class="patient-portal-card p-4 reveal-right-zoom" style="transition-delay: 0.15s;">
+                <!-- Header -->
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-primary"></i>
+                        <h6 class="text-dark fw-bold mb-0">System Highlights & Support</h6>
+                    </div>
+                </div>
+
+                <!-- Network Stats Pill Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-2 bg-light rounded text-center border">
+                            <i class="fa-solid fa-hospital text-primary mb-1"></i>
+                            <div class="fw-bold text-dark small">Verified Nodes</div>
+                            <span class="text-muted" style="font-size: 0.75rem;">Connected Registry</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 bg-light rounded text-center border">
+                            <i class="fa-solid fa-clock-rotate-left text-success mb-1"></i>
+                            <div class="fw-bold text-dark small">Real-time Stock</div>
+                            <span class="text-muted" style="font-size: 0.75rem;">Instant Compatibility</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Helpline Card -->
+                <div class="p-3 rounded-3 text-white d-flex align-items-center gap-3 shadow-sm" style="background: linear-gradient(135deg, #0f172a, #0284c7);">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                        <i class="fa-solid fa-phone-volume fs-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">24/7 Organ Allocation Desk</h6>
+                        <span class="d-block small opacity-75">Emergency Support & Case Escalation:</span>
+                        <strong class="text-warning fs-6">+91 265 244 5566</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Results Section -->
+    {% if searched %}
+    <div id="results-anchor" class="scroll-reveal">
+        <div class="text-center mb-4">
+            <h3 class="text-primary"><i class="fa-solid fa-square-poll-vertical text-success me-2"></i> Compatibility
+                Search Results</h3>
+            <p class="text-muted">Matches matching organ: <strong>{{ selected_organ }}</strong>, Region: <strong>{{
+                    selected_city }}</strong>.</p>
+            {% if extracted_blood_group %}
+            <span class="badge bg-success px-3 py-2 fs-6 shadow-sm"><i class="fa-solid fa-dna"></i> Extracted Blood
+                Group from Report: {{ extracted_blood_group }}</span>
+            {% endif %}
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% if matches %}
+            {% for match in matches %}
+            <div class="col-md-8">
+                <div
+                    class="glass-card p-4 bg-white border-start border-4 {% if match.is_same_city %}border-success{% else %}border-primary{% endif %} shadow-sm">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3">
+                        <div>
+                            <h4 class="mb-1 text-dark">{{ match.hospital.name }}</h4>
+                            <p class="text-muted mb-0"><i class="fa-solid fa-location-dot me-1"></i> {{
+                                match.hospital.address }} ({{ match.hospital.city }})</p>
+                        </div>
+                        <div class="mt-2 mt-sm-0 text-sm-end">
+                            {% if match.is_same_city %}
+                            <span class="badge bg-success p-2"><i class="fa-solid fa-house-chimney-medical"></i> LOCAL
+                                (High Priority Match)</span>
+                            {% else %}
+                            <span class="badge bg-primary p-2"><i class="fa-solid fa-truck"></i> REGIONAL MATCH</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row bg-light p-3 rounded mb-4 align-items-center">
+                        <div class="col-6 col-sm-3 text-center border-end">
+                            <span class="text-muted small d-block">Organ & Stock</span>
+                            <strong class="text-primary">{{ selected_organ }}</strong>
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 d-block mt-1">{{ match.hospital_organ.count }} available</span>
+                        </div>
+                        <div class="col-6 col-sm-3 text-center border-end">
+                            <span class="text-muted small d-block">ABO Compatibility</span>
+                            {% if match.is_compatible %}
+                            <span class="badge bg-success p-1 mt-1"><i class="fa-solid fa-check-circle me-1"></i> {{ match.bg_message }}</span>
+                            {% else %}
+                            <span class="badge bg-danger p-1 mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ match.bg_message }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-6 col-sm-3 text-center border-end mt-2 mt-sm-0">
+                            <span class="text-muted small d-block">MUCAI Allocation Score</span>
+                            <strong class="fs-5 {% if match.score >= 70 %}text-success{% else %}text-warning{% endif %}">{{ match.score }} <span class="fs-6 text-muted">/ 100</span></strong>
+                            <small class="d-block text-muted" style="font-size: 0.72rem;"><i class="fa-solid fa-heart-pulse text-danger"></i> {{ match.score_data.urgency_label }}</small>
+                        </div>
+                        <div class="col-6 col-sm-3 text-center mt-2 mt-sm-0">
+                            <span class="text-muted small d-block">Preservation & Survival</span>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info border-opacity-25 d-block mb-1"><i class="fa-solid fa-clock me-1"></i> {{ match.score_data.hours_remaining }}h / {{ match.score_data.max_ischemia_hours }}h limit</span>
+                            <small class="text-success fw-bold" style="font-size: 0.75rem;"><i class="fa-solid fa-chart-line me-1"></i> {{ match.survival_pct }}% Est. Survival</small>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <!-- Order Trigger Form -->
+                        <button class="btn btn-primary-custom" data-bs-toggle="collapse"
+                            data-bs-target="#orderFormCollapse-{{ match.hospital.id }}" aria-expanded="false"
+                            aria-controls="orderFormCollapse-{{ match.hospital.id }}">
+                            <i class="fa-solid fa-truck-ramp-box me-1"></i> Proceed to Order Organ
+                        </button>
+                    </div>
+
+                    <!-- Collapsible booking form for patient details -->
+                    <div class="collapse mt-3" id="orderFormCollapse-{{ match.hospital.id }}">
+                        <div class="p-3 bg-light rounded border border-info border-opacity-25">
+                            <h5 class="text-dark mb-3"><i class="fa-solid fa-user-doctor me-1 text-primary"></i> Patient
+                                Booking Records</h5>
+                            <form method="POST" action="{% url 'order_organ_ajax' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="hospital_id" value="{{ match.hospital.id }}">
+                                <input type="hidden" name="organ_name" value="{{ selected_organ }}">
+                                <input type="hidden" name="patient_blood_group" value="{{ match.blood_group }}">
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label small">Recipient Full Name</label>
+                                        <input type="text" class="form-control form-control-sm form-control-custom"
+                                            name="patient_name" placeholder="John Doe" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label small">Recipient Contact Email</label>
+                                        <input type="email" class="form-control form-sm form-control-custom"
+                                            name="patient_email" placeholder="john@email.com" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label small">Recipient Mobile Phone</label>
+                                        <input type="tel" class="form-control form-sm form-control-custom"
+                                            name="patient_phone" placeholder="+91 99887 76655" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-success btn-sm w-100 py-2"><i
+                                                class="fa-solid fa-check"></i> Book Transplant Organ</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-md-8 text-center py-5 glass-card bg-white">
+                <i class="fa-solid fa-heart-crack fa-4x text-muted mb-3"></i>
+                <h4>No Compatible Organs Found</h4>
+                <p class="text-muted">There are currently no compatible donor profiles of organ <strong>{{
+                        selected_organ }}</strong> with active stock in our database.</p>
+                <a href="{% url 'donation' %}" class="btn btn-secondary-custom mt-2"><i
+                        class="fa-solid fa-heart me-1"></i> Register a Pledge</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Patient Review & Testimonial Section (Premium Design) -->
+    <div class="mt-5 pt-4 border-top border-light">
+        <div class="text-center mb-5 scroll-reveal">
+            <h3 class="text-primary fw-bold"><i class="fa-solid fa-star text-warning me-2"></i> Patient Reviews & Success Stories</h3>
+            <p class="text-muted">Hear from transplant recipients and families who found hope and life through our platform.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 scroll-reveal delay-1">
+                <div class="review-card h-100 d-flex flex-column justify-content-between">
+                    <div class="quote-icon">
+                        <i class="fa-solid fa-quote-right"></i>
+                    </div>
+                    <div>
+                        <div class="stars-container mb-3">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">"A Second Chance at Life"</h5>
+                        <p class="text-muted small mb-0">"When my father needed an urgent kidney transplant, the city-sorting prioritize protocol guided us to a donor clinic within Vadodara in under 4 hours. Absolute miracle."</p>
+                    </div>
+                    <div class="d-flex align-items-center mt-3 pt-3 border-top">
+                        <div class="author-avatar avatar-blue me-3">
+                            <i class="fa-solid fa-user-heart"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold small text-dark">Rohan Sharma</h6>
+                            <span class="text-muted small" style="font-size: 0.75rem;">Kidney Recipient Family</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 scroll-reveal delay-2">
+                <div class="review-card h-100 d-flex flex-column justify-content-between">
+                    <div class="quote-icon">
+                        <i class="fa-solid fa-quote-right"></i>
+                    </div>
+                    <div>
+                        <div class="stars-container mb-3">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">"Flawless Transport Tracking"</h5>
+                        <p class="text-muted small mb-0">"Being able to track the donor heart transplant route from Delhi Metro center to surgical table in real-time kept our anxiety low. Ethical, transparent, and swift."</p>
+                    </div>
+                    <div class="d-flex align-items-center mt-3 pt-3 border-top">
+                        <div class="author-avatar avatar-green me-3">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold small text-dark">Dr. Ananya Goel</h6>
+                            <span class="text-muted small" style="font-size: 0.75rem;">Surgical Supervisor</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 scroll-reveal delay-3">
+                <div class="review-card h-100 d-flex flex-column justify-content-between">
+                    <div class="quote-icon">
+                        <i class="fa-solid fa-quote-right"></i>
+                    </div>
+                    <div>
+                        <div class="stars-container mb-3">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star-half-stroke"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">"Amazing Report Parsing"</h5>
+                        <p class="text-muted small mb-0">"I scanned and uploaded my clinical pdf reports, and the matching engine identified compatibilities in seconds. Saved us hours of typing details manually."</p>
+                    </div>
+                    <div class="d-flex align-items-center mt-3 pt-3 border-top">
+                        <div class="author-avatar avatar-purple me-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold small text-dark">Vikram Rathore</h6>
+                            <span class="text-muted small" style="font-size: 0.75rem;">Patient Portal User</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const tabManual = document.getElementById('tab-manual');
+        const tabReport = document.getElementById('tab-report');
+        const formManual = document.getElementById('form-manual-container');
+        const formReport = document.getElementById('form-report-container');
+        const reportForm = document.getElementById('report-upload-form');
+        const scanIndicator = document.getElementById('scan-loading-indicator');
+        const submitBtn = document.getElementById('btn-report-submit');
+
+        tabManual.addEventListener('click', () => {
+            tabManual.classList.add('active');
+            tabReport.classList.remove('active');
+            formManual.classList.remove('d-none');
+            formReport.classList.add('d-none');
+        });
+
+        tabReport.addEventListener('click', () => {
+            tabReport.classList.add('active');
+            tabManual.classList.remove('active');
+            formReport.classList.remove('d-none');
+            formManual.classList.add('d-none');
+        });
+
+        // Report upload visual simulator
+        if (reportForm) {
+            reportForm.addEventListener('submit', (e) => {
+                // Prevent immediate post to run scan scanner visual animation first
+                e.preventDefault();
+                scanIndicator.classList.remove('d-none');
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    reportForm.submit();
+                }, 2000); // 2 seconds simulation loading
+            });
+        }
+
+        // Auto scroll to results if searched
+        {% if searched %}
+        const results = document.getElementById('results-anchor');
+        if (results) {
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        {% endif %}
+    });
+</script>
+{% endblock %}

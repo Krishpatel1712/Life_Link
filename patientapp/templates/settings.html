@@ -1,0 +1,80 @@
+{% extends 'patientapp/patient_base.html' %}
+{% load static %}
+
+{% block patient_content %}
+<div class="row g-4">
+    <!-- Account Settings -->
+    <div class="col-md-6">
+        <div class="glass-card p-4 bg-white shadow-sm h-100">
+            <h4 class="text-primary mb-3"><i class="fa-solid fa-user-gear text-success me-2"></i>Account Settings</h4>
+            <p class="text-muted small">Update your registered user handle and communications email address.</p>
+            
+            <hr class="my-3">
+            
+            <form method="POST" action="{% url 'patient:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_account">
+                
+                <div class="mb-3 text-start">
+                    <label for="username" class="form-label font-weight-bold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control form-control-custom border-start-0" id="username" name="username" value="{{ profile.user.username }}" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4 text-start">
+                    <label for="email" class="form-label font-weight-bold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" class="form-control form-control-custom border-start-0" id="email" name="email" value="{{ profile.user.email }}" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-circle-check me-2"></i> Save Account Settings</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Security / Password change -->
+    <div class="col-md-6">
+        <div class="glass-card p-4 bg-white shadow-sm h-100">
+            <h4 class="text-primary mb-3"><i class="fa-solid fa-shield-halved text-success me-2"></i>Security Credentials</h4>
+            <p class="text-muted small">Update your password regularly to secure your patient panel node.</p>
+            
+            <hr class="my-3">
+            
+            <form method="POST" action="{% url 'patient:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+                
+                <div class="mb-3 text-start">
+                    <label for="old_password" class="form-label font-weight-bold">Current Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" class="form-control form-control-custom border-start-0" id="old_password" name="old_password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3 text-start">
+                    <label for="new_password" class="form-label font-weight-bold">New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-key"></i></span>
+                        <input type="password" class="form-control form-control-custom border-start-0" id="new_password" name="new_password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4 text-start">
+                    <label for="confirm_password" class="form-label font-weight-bold">Confirm New Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-key"></i></span>
+                        <input type="password" class="form-control form-control-custom border-start-0" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-rotate me-2"></i> Update Password</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

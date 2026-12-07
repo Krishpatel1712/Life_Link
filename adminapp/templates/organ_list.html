@@ -1,0 +1,303 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}
+Hospitals
+{% endblock %}
+
+{% block page_title %}
+Organ Management
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef4fb;
+padding:40px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.header h1{
+color:#0F4C81;
+font-size:34px;
+}
+
+.add-btn{
+background:#1565C0;
+color:#fff;
+padding:14px 25px;
+border-radius:10px;
+text-decoration:none;
+font-weight:600;
+transition:.3s;
+}
+
+.add-btn:hover{
+background:#0F4C81;
+transform:translateY(-3px);
+}
+
+.search{
+margin-bottom:30px;
+}
+
+.search input{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+font-size:15px;
+box-shadow:0 10px 20px rgba(0,0,0,.08);
+outline:none;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:25px;
+}
+
+.card{
+background:#fff;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+transition:.35s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.top{
+background:linear-gradient(135deg,#1976D2,#26A69A);
+padding:25px;
+text-align:center;
+color:#fff;
+}
+
+.top i{
+font-size:55px;
+margin-bottom:12px;
+}
+
+.top h2{
+font-size:28px;
+}
+
+.content{
+padding:20px;
+}
+
+.info{
+margin:12px 0;
+font-size:15px;
+color:#555;
+}
+
+.info i{
+width:25px;
+color:#1565C0;
+}
+
+.badge{
+display:inline-block;
+padding:8px 15px;
+border-radius:30px;
+font-size:13px;
+font-weight:bold;
+color:#fff;
+}
+
+.available{
+background:#28a745;
+}
+
+.low{
+background:#ff9800;
+}
+
+.out{
+background:#e53935;
+}
+
+.buttons{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.buttons a{
+text-decoration:none;
+color:white;
+padding:10px 18px;
+border-radius:8px;
+font-size:14px;
+transition:.3s;
+}
+
+.edit{
+background:#2E7D32;
+}
+
+.delete{
+background:#E53935;
+}
+
+.edit:hover,
+.delete:hover{
+opacity:.9;
+transform:scale(1.05);
+}
+
+.empty{
+text-align:center;
+font-size:25px;
+margin-top:80px;
+color:#777;
+}
+
+</style>
+
+
+
+<div class="header">
+
+<h1>Organ Management</h1>
+
+<a href="{% url 'admin:add_organ' %}" class="add-btn">
+
+<i class="fa-solid fa-plus"></i>
+
+Add Organ
+
+</a>
+
+</div>
+
+<div class="search">
+
+<input type="text" placeholder="Search Organ...">
+
+</div>
+
+<div class="cards">
+
+{% for organ in organs %}
+
+<div class="card">
+
+<div class="top">
+
+<i class="fa-solid fa-heart-circle-plus"></i>
+
+<h2>{{ organ.organ_name }}</h2>
+
+</div>
+
+<div class="content">
+
+<p class="info">
+
+<i class="fa-solid fa-hospital"></i>
+
+{{ organ.hospital.name }}
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-droplet"></i>
+
+Blood Group :
+<strong>{{ organ.blood_group }}</strong>
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-box"></i>
+
+Quantity :
+<strong>{{ organ.quantity }}</strong>
+
+</p>
+
+<p class="info">
+
+<i class="fa-solid fa-calendar-days"></i>
+
+{{ organ.last_updated }}
+
+</p>
+
+<p class="info">
+
+{% if organ.status == "Available" %}
+
+<span class="badge available">
+
+{{ organ.status }}
+
+</span>
+
+{% elif organ.status == "Low Stock" %}
+
+<span class="badge low">
+
+{{ organ.status }}
+
+</span>
+
+{% else %}
+
+<span class="badge out">
+
+{{ organ.status }}
+
+</span>
+
+{% endif %}
+
+</p>
+
+<div class="buttons">
+
+<a href="{% url 'admin:edit_organ' organ.id %}" class="edit">Edit</a>
+
+<a href="{% url 'admin:delete_organ' organ.id %}" class="delete"
+   onclick="return confirm('Delete this organ?');">Delete</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<div class="empty">
+
+No Organ Added Yet.
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

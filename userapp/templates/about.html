@@ -1,0 +1,153 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | About Us{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: About -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1603398938378-e54eab446dde?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Mission Statement</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Our Mission & Vision</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Learn about the core values, expert medical network, and technology that powers LifeChain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: About -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Ethical Integrity</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Swift, Ethical, Transparent</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">We remove manual bias and delays, optimizing organ matching speeds to save lives faster.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: About -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Technology Stack</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Pioneering Healthcare Tech</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Using secure, state-of-the-art database architectures to safeguard patient clinical registers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- About LifeChain Details -->
+    <div class="row align-items-center mb-5 scroll-reveal">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <h2 class="text-primary mb-3">Re-defining Organ Transplant Coordination</h2>
+            <p>Every year, thousands of patients wait on transplant lists for organs. Often, the bottleneck is not only the availability of organs but also the coordination speed, geographical matching distance, and real-time inventory tracking between hospitals.</p>
+            <p><strong>LifeChain</strong> is built to solve this critical problem. We provide a state-of-the-art organ registry database connected directly with hospital ICUs and laboratories. Our priority algorithms instantly identify matching blood profiles in close proximity to patients, minimizing transit time and maximizing organ viability.</p>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-card p-4 border border-info border-opacity-25 bg-white">
+                <h4 class="text-success mb-3"><i class="fa-solid fa-feather-pointed me-2"></i>Core Pillars</h4>
+                <ul class="list-unstyled">
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="fa-solid fa-circle-check text-primary me-3 mt-1"></i>
+                        <div>
+                            <strong>Ethical Sourcing</strong>
+                            <p class="text-muted mb-0">Ensuring all donors and registrations meet standard health guidelines and authorization protocols.</p>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-start">
+                        <i class="fa-solid fa-circle-check text-primary me-3 mt-1"></i>
+                        <div>
+                            <strong>Time Critical Logistics</strong>
+                            <p class="text-muted mb-0">Optimizing transportation timelines and routing using smart tracking numbers.</p>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start">
+                        <i class="fa-solid fa-circle-check text-primary me-3 mt-1"></i>
+                        <div>
+                            <strong>Transparency and Audits</strong>
+                            <p class="text-muted mb-0">Real-time inventory changes which are instantly updated on hospital panels upon matches.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Team Section -->
+    <div class="text-center mb-4 scroll-reveal">
+        <h2 class="text-success">Why Choose LifeChain?</h2>
+        <p class="text-muted">Designed for fast, secure, and smart organ allocation.</p>
+    </div>
+
+    <div class="row g-4 stagger-row overflow-hidden mb-5">
+        <div class="col-md-3 col-sm-6 stagger-left">
+            <div class="glass-card p-4 text-center h-100">
+                <i class="fa-solid fa-clock-rotate-left fa-3x text-primary mb-3"></i>
+                <h5>Real-time Inventory</h5>
+                <p class="text-muted mb-0">Hospitals update available organs dynamically. No outdated sheets.</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-left">
+            <div class="glass-card p-4 text-center h-100">
+                <i class="fa-solid fa-street-view fa-3x text-success mb-3"></i>
+                <h5>City Proximity</h5>
+                <p class="text-muted mb-0">Patient portal automatically filters hospitals in the same city first.</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-right">
+            <div class="glass-card p-4 text-center h-100">
+                <i class="fa-solid fa-envelope-open-text fa-3x text-primary mb-3"></i>
+                <h5>Instant Alerting</h5>
+                <p class="text-muted mb-0">Donors receive confirmation via email and SMS immediately upon pledge.</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-right">
+            <div class="glass-card p-4 text-center h-100">
+                <i class="fa-solid fa-shield-halved fa-3x text-success mb-3"></i>
+                <h5>Robust Security</h5>
+                <p class="text-muted mb-0">Safe medical reports upload process with encryption and HIPAA-compliance mock filters.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

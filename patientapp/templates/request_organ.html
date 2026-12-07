@@ -1,0 +1,62 @@
+{% extends 'patientapp/patient_base.html' %}
+{% load static %}
+
+{% block patient_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <h3 class="text-primary mb-3"><i class="fa-solid fa-hand-holding-medical text-success me-2"></i>Organ Transplant Request</h3>
+    <p class="text-muted small">Submit a formal request for an organ transplant. Once submitted, your profile will be queued for matches screening and cross-referenced with donor registers at the selected hospital.</p>
+    
+    <hr class="my-3">
+    
+    <form method="POST" action="{% url 'patient:request_organ' %}">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label for="organ_id" class="form-label font-weight-bold">Select Organ Needed</label>
+                <select class="form-select form-control-custom" id="organ_id" name="organ_id" required>
+                    <option value="" disabled selected>Choose organ...</option>
+                    {% for organ in organs %}
+                        <option value="{{ organ.id }}">{{ organ.name }}</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted d-block mt-2">Specify the exact organ required for transplant matching.</small>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <label for="hospital_id" class="form-label font-weight-bold">Preferred Hospital</label>
+                <select class="form-select form-control-custom" id="hospital_id" name="hospital_id" required>
+                    <option value="" disabled selected>Choose hospital...</option>
+                    {% for hospital in hospitals %}
+                        <option value="{{ hospital.id }}">{{ hospital.name }} ({{ hospital.city }})</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted d-block mt-2">The selected hospital will handle matching procedures and clinical coordination.</small>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <label for="medical_conditions" class="form-label font-weight-bold">Diagnosis Summary & Matching Considerations</label>
+            <textarea class="form-control form-control-custom" id="medical_conditions" name="medical_conditions" rows="4" placeholder="Detail your exact clinical condition, matching requirements, antibodies history, or other details. E.g., Kidney: Dialysis frequency. Liver: Child-Pugh Score/MELD Score details." required></textarea>
+        </div>
+        
+        <div class="p-3 mb-4 rounded border border-warning bg-warning bg-opacity-5">
+            <h6 class="text-warning mb-2 font-weight-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Patient Declaration & Consent</h6>
+            <div class="form-check text-start">
+                <input class="form-check-input" type="checkbox" id="legal_consent_1" required>
+                <label class="form-check-label text-muted small" for="legal_consent_1">
+                    I declare that I am requesting this organ transplant registry based on legitimate medical recommendations, and my provided health records are correct.
+                </label>
+            </div>
+            <div class="form-check text-start mt-2">
+                <input class="form-check-input" type="checkbox" id="legal_consent_2" required>
+                <label class="form-check-label text-muted small" for="legal_consent_2">
+                    I understand that placing a request does not guarantee immediate matching, and the process is subject to medical compatibility tests and registry queues.
+                </label>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-paper-plane me-2"></i> Submit Transplant Request</button>
+    </form>
+</div>
+{% endblock %}

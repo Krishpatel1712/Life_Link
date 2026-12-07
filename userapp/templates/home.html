@@ -1,0 +1,375 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Premium Organ Donation Platform{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Home -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">LifeChain Platform</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Connecting Hearts, Saving Lives.</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">A professional organ matching network facilitating swift, secure, and ethical organ transplantation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Home -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1586773860418-d3b3ade995c0?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Smart Engine</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Instant Matching Engine</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Match clinical parameters instantly across verified hospitals using secure priority algorithms.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Home -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Noble Cause</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Pledge to Donate Today</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Register as an organ donor in under 30 seconds and bring the gift of life to those in critical need.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- 1. Statistics Cards Section (Auto Flipping back to front on load) -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-sm-6">
+            <div class="flip-card-container">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front shadow-sm">
+                        <i class="fa-solid fa-hospital fa-3x text-primary mb-3"></i>
+                        <h5>Partner Hospitals</h5>
+                    </div>
+                    <div class="flip-card-back">
+                        <h2 class="display-6">{{ hospitals_count }}</h2>
+                        <p class="mb-0">Verified medical institutions nationwide collaborating on transplants.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="flip-card-container">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front shadow-sm">
+                        <i class="fa-solid fa-heart-pulse fa-3x text-success mb-3"></i>
+                        <h5>Organs Available</h5>
+                    </div>
+                    <div class="flip-card-back">
+                        <h2 class="display-6">{{ organs_count }}</h2>
+                        <p class="mb-0">Critical organs currently stored and ready for matching.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="flip-card-container">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front shadow-sm">
+                        <i class="fa-solid fa-handshake-angle fa-3x text-primary mb-3"></i>
+                        <h5>Pledged Donors</h5>
+                    </div>
+                    <div class="flip-card-back">
+                        <h2 class="display-6">{{ donors_count }}+</h2>
+                        <p class="mb-0">Noble citizens registered to donate organs and save lives.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="flip-card-container">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front shadow-sm">
+                        <i class="fa-solid fa-truck-fast fa-3x text-success mb-3"></i>
+                        <h5>Active Transports</h5>
+                    </div>
+                    <div class="flip-card-back">
+                        <h2 class="display-6">{{ orders_count }}+</h2>
+                        <p class="mb-0">Organs successfully tracked and safely delivered in real-time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Services / Action Cards (Stagger Row: 2 from Left, 2 from Right) -->
+    <div class="text-center mb-4 scroll-reveal">
+        <h2 class="text-primary"><span class="text-success">LifeChain</span> Workflows</h2>
+        <p class="text-muted">Choose a portal below to register, request matching, or track an active transit.</p>
+    </div>
+
+    <div class="row g-4 mb-5 stagger-row overflow-hidden">
+        <!-- Card staggered from 4 directions (Left, Top, Bottom, Right) -->
+        <div class="col-md-3 col-sm-6 stagger-item-1">
+            <div class="glass-card h-100 p-4 d-flex flex-column text-center">
+                <div class="mb-3 text-primary"><i class="fa-solid fa-address-card fa-3x"></i></div>
+                <h5 class="card-title">Register Donor</h5>
+                <p class="card-text text-muted flex-grow-1">Become an organ donor. Fill our registration form and save up to 8 lives.</p>
+                <a href="{% url 'donation' %}" class="btn btn-primary-custom mt-3">Register Now</a>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-item-2">
+            <div class="glass-card h-100 p-4 d-flex flex-column text-center">
+                <div class="mb-3 text-success"><i class="fa-solid fa-magnifying-glass-chart fa-3x"></i></div>
+                <h5 class="card-title">Match Organ</h5>
+                <p class="card-text text-muted flex-grow-1">Match organs instantly by uploading diagnostic reports or filling clinical details.</p>
+                <a href="{% url 'patient_portal' %}" class="btn btn-primary-custom mt-3">Find Matching</a>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-item-3">
+            <div class="glass-card h-100 p-4 d-flex flex-column text-center">
+                <div class="mb-3 text-primary"><i class="fa-solid fa-map-location-dot fa-3x"></i></div>
+                <h5 class="card-title">Track Transport</h5>
+                <p class="card-text text-muted flex-grow-1">Real-time GPS organ transport tracking system using dynamic mapping timelines.</p>
+                <a href="{% url 'tracking' %}" class="btn btn-primary-custom mt-3">Track Organ</a>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 stagger-item-4">
+            <div class="glass-card h-100 p-4 d-flex flex-column text-center">
+                <div class="mb-3 text-success"><i class="fa-solid fa-hospital-user fa-3x"></i></div>
+                <h5 class="card-title">Hospitals List</h5>
+                <p class="card-text text-muted flex-grow-1">View our 16 affiliated transplant centers, check live organ counts, and book directly.</p>
+                <a href="{% url 'hospitals' %}" class="btn btn-primary-custom mt-3">View Hospitals</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Unique Feature Section (Staggered bottom-to-top reveals) -->
+    <div class="row align-items-center mb-4 py-4 border-top border-bottom border-light">
+        <div class="col-md-6 mb-4 mb-md-0 scroll-reveal">
+            <div class="p-3 bg-white glass-card">
+                <i class="fa-solid fa-circle-nodes text-primary fa-4x mb-3"></i>
+                <h3 class="mb-3">Priority Allocation Protocol</h3>
+                <p class="text-muted">LifeChain deploys a unique matching algorithm. When patients query our matching system, hospitals within their city are prioritized automatically. If no immediate matches exist locally, the system searches regional centers, evaluating blood groups and clinical reports to determine compatibility.</p>
+                <div class="d-flex gap-3">
+                    <span class="badge bg-primary-subtle text-primary p-2 rounded"><i class="fa-solid fa-check-double"></i> Smart Search</span>
+                    <span class="badge bg-success-subtle text-success p-2 rounded"><i class="fa-solid fa-location-crosshairs"></i> Geo Sorting</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h3 class="text-primary mb-3 scroll-reveal">How it Works</h3>
+            <div class="d-flex align-items-start mb-3 scroll-reveal delay-1">
+                <div class="bg-success text-white p-2 rounded-circle me-3"><i class="fa-solid fa-user-plus"></i></div>
+                <div>
+                    <h5>Step 1: Registration</h5>
+                    <p class="text-muted">Donors register organs (Heart, Kidney, Cornea, etc.) and get immediate email and SMS validation confirmations.</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start mb-3 scroll-reveal delay-2">
+                <div class="bg-primary text-white p-2 rounded-circle me-3"><i class="fa-solid fa-sliders"></i></div>
+                <div>
+                    <h5>Step 2: Smart Search & Analysis</h5>
+                    <p class="text-muted">Patients submit clinical conditions or upload lab reports. The matching algorithm queries stocks and presents suitable hospitals.</p>
+                </div>
+            </div>
+            <div class="d-flex align-items-start scroll-reveal delay-3">
+                <div class="bg-success text-white p-2 rounded-circle me-3"><i class="fa-solid fa-route"></i></div>
+                <div>
+                    <h5>Step 3: Instant Booking & Transit Tracking</h5>
+                    <p class="text-muted">Upon matching, organs are booked. A unique tracking ID is generated to display transportation steps from hospital to surgical table.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Interactive Live Activity Feed & Eligibility Quiz row -->
+    <div class="row g-5 mb-5 overflow-hidden">
+        <!-- Live Matching Activity Ticker (Slides left-to-right-zoom) -->
+        <div class="col-lg-6 reveal-left-zoom">
+            <h3 class="text-primary mb-3"><i class="fa-solid fa-satellite-dish text-success me-2"></i>Live Matching Ticker</h3>
+            <p class="text-muted">Real-time status updates of organ matching, pledges, and surgical routing across India.</p>
+            
+            <div class="matching-ticker-container" id="live-matching-ticker">
+                <div class="ticker-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 text-dark fw-bold">Vadodara General Hospital registered a Kidney (A+)</h6>
+                        <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> Just now</small>
+                    </div>
+                    <span class="status-badge status-matching">
+                        <span class="pulse-dot"></span> Matching
+                    </span>
+                </div>
+                <div class="ticker-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 text-dark fw-bold">Heart matched & successfully routed to Apollo Surat</h6>
+                        <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> 2 hours ago</small>
+                    </div>
+                    <span class="status-badge status-completed">
+                        <span class="pulse-dot"></span> Completed
+                    </span>
+                </div>
+                <div class="ticker-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 text-dark fw-bold">Cornea matched at Ahmedabad Civil Hospital</h6>
+                        <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> 5 hours ago</small>
+                    </div>
+                    <span class="status-badge status-transit">
+                        <span class="pulse-dot"></span> In Transit
+                    </span>
+                </div>
+                <div class="ticker-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1 text-dark fw-bold">Kidney (O-) pledged by donor at Vadodara Trust</h6>
+                        <small class="text-muted"><i class="fa-regular fa-clock me-1"></i> 7 hours ago</small>
+                    </div>
+                    <span class="status-badge status-completed">
+                        <span class="pulse-dot"></span> Completed
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eligibility Checker Quiz Card (Slides right-to-left-zoom) -->
+        <div class="col-lg-6 reveal-right-zoom">
+            <h3 class="text-primary mb-3"><i class="fa-solid fa-clipboard-question text-success me-2"></i>Eligibility Check</h3>
+            <p class="text-muted">Take our 30-second automated check to see if you can pledge your support as a donor.</p>
+            
+            <div class="quiz-wrapper">
+                <!-- Slide 1: Age check -->
+                <div class="quiz-slide active" id="quiz-slide-1">
+                    <h5 class="fw-bold mb-3 text-primary">Step 1 of 3: Are you between 18 and 65 years old?</h5>
+                    <p class="text-muted">Most organ donors are in this age range, though organ pledges can occur outside this in specialized cases.</p>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(1, 'yes')"><i class="fa-solid fa-circle-check text-success me-2"></i> Yes, I am within this age range.</button>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(1, 'no')"><i class="fa-solid fa-circle-xmark text-danger me-2"></i> No, I am outside this range.</button>
+                </div>
+                
+                <!-- Slide 2: Chronic conditions check -->
+                <div class="quiz-slide" id="quiz-slide-2">
+                    <h5 class="fw-bold mb-3 text-primary">Step 2 of 3: Do you have active cancer, HIV, or heart disease?</h5>
+                    <p class="text-muted">These severe clinical conditions might restrict organ donation viability to safeguard recipients.</p>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(2, 'no')"><i class="fa-solid fa-circle-check text-success me-2"></i> No, I do not have these conditions.</button>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(2, 'yes')"><i class="fa-solid fa-circle-xmark text-danger me-2"></i> Yes, I have one or more of these.</button>
+                </div>
+                
+                <!-- Slide 3: Agreement/Pledge consent check -->
+                <div class="quiz-slide" id="quiz-slide-3">
+                    <h5 class="fw-bold mb-3 text-primary">Step 3 of 3: Do you wish to register as a life-saving organ donor?</h5>
+                    <p class="text-muted">By pledging your organs on LifeChain, you join a national registry to save lives upon clinical determination.</p>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(3, 'yes')"><i class="fa-solid fa-heart text-danger me-2"></i> Yes, I wish to register.</button>
+                    <button class="quiz-option-btn" onclick="selectQuizOption(3, 'no')"><i class="fa-solid fa-circle-xmark text-muted me-2"></i> No, just checking.</button>
+                </div>
+
+                <!-- Slide Fail -->
+                <div class="quiz-slide" id="quiz-slide-fail">
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-triangle-exclamation fa-4x text-warning mb-3"></i>
+                        <h4 class="fw-bold text-dark">Ineligible for Standard Pledge</h4>
+                        <p class="text-muted">Based on your answers, you may not be eligible for standard online pledging. However, you can still support by advocating or discussing options with partner hospitals.</p>
+                        <button class="btn btn-secondary-custom btn-sm mt-2" onclick="resetQuiz()">Restart Eligibility Check</button>
+                    </div>
+                </div>
+
+                <!-- Slide Success -->
+                <div class="quiz-slide" id="quiz-slide-success">
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-circle-check fa-4x text-success mb-3"></i>
+                        <h4 class="fw-bold text-dark">You are Eligible to Pledge!</h4>
+                        <p class="text-muted">Congratulations! You meet the primary criteria to save lives. It takes less than 2 minutes to make your official pledge online.</p>
+                        <a href="{% url 'donation' %}" class="btn btn-primary-custom btn-sm me-2">Pledge My Organs Now</a>
+                        <button class="btn btn-secondary-custom btn-sm" onclick="resetQuiz()">Restart Check</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Glass Accordion FAQ Section -->
+    <div class="mb-5 scroll-reveal">
+        <div class="text-center mb-5">
+            <h2 class="text-primary">Frequently Asked <span class="text-success">Questions</span></h2>
+            <p class="text-muted">Clear up your doubts regarding donor laws, matching, and donation guidelines.</p>
+        </div>
+
+        <div class="accordion" id="premiumFaqAccordion">
+            <div class="accordion-item accordion-custom-item">
+                <h2 class="accordion-header" id="headingFaq1">
+                    <button class="accordion-button accordion-custom-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq1" aria-expanded="false" aria-controls="collapseFaq1">
+                        How does LifeChain prioritize organ allocation?
+                        <i class="fa-solid fa-chevron-down accordion-chevron"></i>
+                    </button>
+                </h2>
+                <div id="collapseFaq1" class="accordion-collapse collapse" aria-labelledby="headingFaq1" data-bs-parent="#premiumFaqAccordion">
+                    <div class="accordion-custom-body">
+                        LifeChain deploys a unique matching algorithm that prioritizes transplant patients based on geographical proximity. If a match is found in the same city, it is allocated first to minimize organ transport time and maximize viability. In case local matches are absent, the search is extended regionally and nationally.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-custom-item">
+                <h2 class="accordion-header" id="headingFaq2">
+                    <button class="accordion-button accordion-custom-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq2" aria-expanded="false" aria-controls="collapseFaq2">
+                        Can I pledge organs if I have prior medical conditions?
+                        <i class="fa-solid fa-chevron-down accordion-chevron"></i>
+                    </button>
+                </h2>
+                <div id="collapseFaq2" class="accordion-collapse collapse" aria-labelledby="headingFaq2" data-bs-parent="#premiumFaqAccordion">
+                    <div class="accordion-custom-body">
+                        Yes, you can register a pledge! Having a medical condition doesn't automatically exclude you. Clinical teams assess organ viability at the time of donation. Only active cancer, HIV, and advanced cardiovascular diseases generally limit standard organ routing.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-custom-item">
+                <h2 class="accordion-header" id="headingFaq3">
+                    <button class="accordion-button accordion-custom-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFaq3" aria-expanded="false" aria-controls="collapseFaq3">
+                        How is real-time organ transport tracked?
+                        <i class="fa-solid fa-chevron-down accordion-chevron"></i>
+                    </button>
+                </h2>
+                <div id="collapseFaq3" class="accordion-collapse collapse" aria-labelledby="headingFaq3" data-bs-parent="#premiumFaqAccordion">
+                    <div class="accordion-custom-body">
+                        Once an organ is matched and booked, a unique transit tracking ID is generated. Affiliated courier agents and transplant coordinators update each routing step (Harvesting, Dispatch, In-Transit, Arrived at Surgical Site) via GPS telemetry, displaying a live progress line on our tracking dashboard.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

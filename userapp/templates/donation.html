@@ -1,0 +1,799 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Donate Organ{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Custom Modern Design Tokens for Donor Portal Form & Notes */
+    .donor-portal-card {
+        background: #ffffff;
+        border: 1px solid rgba(16, 185, 129, 0.12);
+        border-radius: 20px;
+        box-shadow: 0 12px 35px -8px rgba(2, 132, 199, 0.08), 0 4px 12px -2px rgba(16, 185, 129, 0.05);
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .form-block-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-block-card:hover {
+        border-color: rgba(16, 185, 129, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+    
+    .form-block-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #cbd5e1;
+    }
+    
+    .form-block-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: white;
+    }
+    
+    .icon-blue { background: linear-gradient(135deg, #0284c7, #0284c7); }
+    .icon-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .icon-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    .icon-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .icon-purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+    
+    .form-control-enhanced {
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.93rem;
+        transition: all 0.25s ease;
+        background-color: #ffffff;
+    }
+    
+    .form-control-enhanced:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+        outline: none;
+    }
+    
+    .note-card {
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        border-left: 5px solid;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .note-card:hover {
+        transform: translateX(4px);
+    }
+    
+    .note-why-register {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(16, 185, 129, 0.12));
+        border-left-color: #10b981;
+        border-top: 1px solid rgba(16, 185, 129, 0.2);
+        border-right: 1px solid rgba(16, 185, 129, 0.2);
+        border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .note-email-alert {
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.06), rgba(2, 132, 199, 0.12));
+        border-left-color: #0284c7;
+        border-top: 1px solid rgba(2, 132, 199, 0.2);
+        border-right: 1px solid rgba(2, 132, 199, 0.2);
+        border-bottom: 1px solid rgba(2, 132, 199, 0.2);
+    }
+    
+    .note-sms-alert {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.06), rgba(20, 184, 166, 0.12));
+        border-left-color: #14b8a6;
+        border-top: 1px solid rgba(20, 184, 166, 0.2);
+        border-right: 1px solid rgba(20, 184, 166, 0.2);
+        border-bottom: 1px solid rgba(20, 184, 166, 0.2);
+    }
+    
+    .note-prerequisites {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.06), rgba(245, 158, 11, 0.12));
+        border-left-color: #f59e0b;
+        border-top: 1px solid rgba(245, 158, 11, 0.2);
+        border-right: 1px solid rgba(245, 158, 11, 0.2);
+        border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .pulsing-dot-green {
+        width: 10px;
+        height: 10px;
+        background-color: #10b981;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        animation: pulseDotGreen 1.8s infinite;
+    }
+    
+    @keyframes pulseDotGreen {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Donation -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Donor Registry</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Pledge to Save Lives</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Register as an organ donor today. A single pledge can bring the gift of life to those in critical need.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Donation -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Verification</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Instant Certificate Generation</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Complete the form and download your personalized, cryptographically signed donor card instantly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Donation -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Raise Awareness</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Pledge in Under 30 Seconds</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Your decision can save up to eight lives. Share your badge and inspire your family and friends to join.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4 scroll-reveal">
+        <!-- Donation Pledge Info / Notes Card (Left Column) -->
+        <div class="col-lg-5">
+            <div class="donor-portal-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <!-- Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="pulsing-dot-green"></span>
+                            <div>
+                                <h5 class="text-dark fw-bold mb-0">Donor Pledge Notes</h5>
+                                <span class="text-muted small">Guidelines & registration perks</span>
+                            </div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
+                            <i class="fa-solid fa-heart me-1"></i> Life Pledge
+                        </span>
+                    </div>
+
+                    <!-- Note 1: Why Register? -->
+                    <div class="note-card note-why-register mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-hand-holding-heart"></i>
+                                </div>
+                                <h6 class="fw-bold text-success mb-0">Why Register?</h6>
+                            </div>
+                            <span class="badge bg-success text-white px-2 py-1 rounded-pill small">Purpose</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            By submitting this pledge, you declare your willingness to donate organs post-mortem or as a living donor (where clinically viable) to patients on urgent waiting lists.
+                        </p>
+                    </div>
+
+                    <!-- Note 2: Email Receipt -->
+                    <div class="note-card note-email-alert mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-envelope-circle-check"></i>
+                                </div>
+                                <h6 class="fw-bold text-primary mb-0">Official Email Confirmation</h6>
+                            </div>
+                            <span class="badge bg-primary text-white px-2 py-1 rounded-pill small">Instant</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Upon registration, you will receive a formal confirmation email containing your Donor Registration ID and safety guidelines directly in your inbox.
+                        </p>
+                    </div>
+
+                    <!-- Note 3: SMS Alerts -->
+                    <div class="note-card note-sms-alert mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem; background: #14b8a6;">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                </div>
+                                <h6 class="fw-bold mb-0" style="color: #0d9488;">SMS Alerts & Health Verification</h6>
+                            </div>
+                            <span class="badge text-white px-2 py-1 rounded-pill small" style="background: #14b8a6;">SMS</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            You will also receive an SMS receipt on your mobile number. A coordinating hospital representative will contact you to verify health prerequisites.
+                        </p>
+                    </div>
+
+                    <!-- Note 4: Prerequisites -->
+                    <div class="note-card note-prerequisites mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0">Donation Prerequisites</h6>
+                            </div>
+                            <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small">Prerequisites</span>
+                        </div>
+                        <ul class="text-muted small mb-0 ms-4 ps-2">
+                            <li>Age must be between 18 and 65 years.</li>
+                            <li>Body weight should be above 45 kilograms.</li>
+                            <li>No active history of infectious organ disease or oncology conditions.</li>
+                        </ul>
+                    </div>
+                    <!-- Note 5: Verifiable Certificate -->
+                    <div class="note-card note-ocr-ai mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </div>
+                                <h6 class="fw-bold text-info mb-0">Official Digital Certificate</h6>
+                            </div>
+                            <span class="badge bg-info text-white px-2 py-1 rounded-pill small">Certified</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Download a cryptographically verified digital Donor Certificate instantly upon registration to keep as a lifetime record of your pledge.
+                        </p>
+                    </div>
+
+                    <!-- Note 6: Family Health Checkups -->
+                    <div class="note-card note-same-city mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                </div>
+                                <h6 class="fw-bold text-success mb-0">Family Medical Checkups</h6>
+                            </div>
+                            <span class="badge bg-success text-white px-2 py-1 rounded-pill small">Checkup</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Your pledge covers up to <strong>4 family members</strong> for a complete medical checkup <strong>4 times</strong> at any of our partnered clinic nodes.
+                        </p>
+                    </div>
+
+                    <!-- Note 7: Medicine Discounts -->
+                    <div class="note-card note-secondary-zone mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+                                <h6 class="fw-bold text-primary mb-0">Pharmacy Discounts</h6>
+                            </div>
+                            <span class="badge bg-primary text-white px-2 py-1 rounded-pill small">Discount</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Pledged donors and their immediate family members enjoy a flat <strong>20% off on all prescription medicines</strong> for a duration of <strong>2 years</strong>.
+                    </div>
+
+                    <!-- Note 8: Legal Consent & Family Accord -->
+                    <div class="note-card note-ocr-ai mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-0">Family Consent & Communication</h6>
+                            </div>
+                            <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small">Consent</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Organ donation legally requires consent from immediate family members. Please discuss your decision with your family so they can honor your pledge.
+                        </p>
+                    </div>
+
+                    <!-- Note 9: Security & Data Privacy -->
+                    <div class="note-card note-email-alert mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                </div>
+                                <h6 class="fw-bold text-success mb-0">Secure Data Encryption</h6>
+                            </div>
+                            <span class="badge bg-success text-white px-2 py-1 rounded-pill small">Secure</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            Your personal identification, Aadhaar numbers, and uploaded files are stored using industry-grade SSL encryption and shared only with verified hospital registry nodes.
+                    </div>
+
+                    <!-- Note 10: Medical Panel Review -->
+                    <div class="note-card note-prerequisites mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <h6 class="fw-bold text-danger mb-0">Medical Panel Review</h6>
+                            </div>
+                            <span class="badge bg-danger text-white px-2 py-1 rounded-pill small">Panel</span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-4 ps-2">
+                            A regional medical review board of senior officers evaluates all pledged credentials before final matching approval to maintain absolute clinical compliance.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Donor Privilege Banner -->
+                <div class="p-3 rounded-3 text-white d-flex align-items-center gap-3 shadow-sm mt-3" style="background: linear-gradient(135deg, #059669, #0284c7);">
+                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                        <i class="fa-solid fa-gift fs-4 text-warning"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1" style="font-size: 0.95rem;">Healthcare Reward Program</h6>
+                        <span class="d-block small opacity-90">Includes free family checkups + flat 20% pharmacy discounts for 2 full years.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Form Card (Right Column) -->
+        <div class="col-lg-7">
+            <div class="donor-portal-card p-4">
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+                    <div>
+                        <h4 class="text-dark fw-bold mb-1">
+                            <i class="fa-solid fa-user-pen text-success me-2"></i>Donor Pledge Form
+                        </h4>
+                        <p class="text-muted small mb-0">Complete your donor profile details to register with our national network.</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                        <i class="fa-solid fa-shield-heart me-1"></i> Confidential & Secure
+                    </span>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <fieldset {% if not user.is_authenticated %}disabled{% endif %} style="border: none; padding: 0; margin: 0;">
+
+                    <!-- Section 1: Personal & Contact Information -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-blue">
+                                <i class="fa-solid fa-id-card"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">1. Personal & Contact Details</h6>
+                                <span class="text-muted small">Primary donor identification metrics</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label small fw-semibold text-secondary">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-enhanced" id="name" name="name" placeholder="e.g. John Doe" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="gender" class="form-label small fw-semibold text-secondary">Gender <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="gender" name="gender" required>
+                                    <option value="" disabled selected>Select gender...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label small fw-semibold text-secondary">Mobile Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control form-control-enhanced" id="phone" name="phone" placeholder="+91 98765 43210" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label small fw-semibold text-secondary">Email Address</label>
+                                <input type="email" class="form-control form-control-enhanced" id="email" name="email" placeholder="johndoe@email.com">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="adhaar_number" class="form-label small fw-semibold text-secondary">Aadhaar Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-enhanced" id="adhaar_number" name="adhaar_number" placeholder="1234 5678 9012" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="passport_photo" class="form-label small fw-semibold text-secondary">Passport Size Photo <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control form-control-enhanced" id="passport_photo" name="passport_photo" accept="image/*" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: City & Hospital Suggestions -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-green">
+                                <i class="fa-solid fa-hospital"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">2. City & Preferred Hospital Node</h6>
+                                <span class="text-muted small">Select your city for local hospital suggestions</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="address" class="form-label small fw-semibold text-secondary">Full Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control form-control-enhanced" id="address" name="address" rows="2" placeholder="House/Flat No., Landmark, Street, Locality..." required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label small fw-semibold text-secondary">Select City <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="city" name="city" required>
+                                    <option value="" disabled selected>Select city...</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Ahmedabad">Ahmedabad</option>
+                                    <option value="Vadodara">Vadodara</option>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Chennai">Chennai</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="suggested_hospital" class="form-label small fw-semibold text-secondary">Suggested Hospital Center <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="suggested_hospital" name="suggested_hospital" required>
+                                    <option value="" disabled selected>Select city first to get suggestions...</option>
+                                    {% for h in hospitals %}
+                                        <option value="{{ h.name }}">{{ h.name }} ({{ h.city }})</option>
+                                    {% endfor %}
+                                </select>
+                                <div id="hospital_suggestion_notice" class="form-text text-muted small mt-1">Select your city above to get local hospital suggestions.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Medical & Organ Parameters -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-rose">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">3. Organ & Medical Details</h6>
+                                <span class="text-muted small">Specific organ pledge and physical metrics</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="organ_name" class="form-label small fw-semibold text-secondary">Donate Organ <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="organ_name" name="organ_name" required>
+                                    <option value="" disabled selected>Select organ to pledge...</option>
+                                    {% for organ in organs %}
+                                        <option value="{{ organ.name }}">{{ organ.name }}</option>
+                                    {% empty %}
+                                        <option value="Kidney">Kidney</option>
+                                        <option value="Heart">Heart</option>
+                                        <option value="Liver">Liver</option>
+                                        <option value="Lung">Lung</option>
+                                        <option value="Cornea">Cornea</option>
+                                        <option value="Pancreas">Pancreas</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="blood_group" class="form-label small fw-semibold text-secondary">Blood Group <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="blood_group" name="blood_group" required>
+                                    <option value="" disabled selected>Select blood type...</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="organ_name" class="form-label small fw-semibold text-secondary">Organ Pledged for Donation <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="organ_name" name="organ_name" required>
+                                    <option value="" disabled selected>Select organ...</option>
+                                    {% for organ in organs %}
+                                        <option value="{{ organ.name }}">{{ organ.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="suggested_hospital" class="form-label small fw-semibold text-secondary">Preferred Hospital for Pledge Verification</label>
+                                <select class="form-select form-control-enhanced" id="suggested_hospital" name="suggested_hospital">
+                                    <option value="" selected>Default (Any Nearest Center)</option>
+                                    {% for hospital in hospitals %}
+                                        <option value="{{ hospital.name }}">{{ hospital.name }} ({{ hospital.city }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="adhaar_number" class="form-label small fw-semibold text-secondary">Aadhaar Card Number <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-enhanced" id="adhaar_number" name="adhaar_number" placeholder="12-digit Aadhaar No" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="passport_photo" class="form-label small fw-semibold text-secondary">Upload Passport Photo / ID <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control form-control-enhanced" id="passport_photo" name="passport_photo" accept="image/*,.pdf" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Clinical Health Vitals -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-rose">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">3. Physical & Clinical Metrics</h6>
+                                <span class="text-muted small">Vital stats required for eligibility assessment</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="age" class="form-label small fw-semibold text-secondary">Age (Years) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control form-control-enhanced" id="age" name="age" min="18" max="100" placeholder="25" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="height" class="form-label small fw-semibold text-secondary">Height (CM) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control form-control-enhanced" id="height" name="height" min="100" max="230" placeholder="175" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="weight" class="form-label small fw-semibold text-secondary">Weight (KG) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control form-control-enhanced" id="weight" name="weight" min="40" max="200" placeholder="70" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="allergies" class="form-label small fw-semibold text-secondary">Known Allergies (if any)</label>
+                                <input type="text" class="form-control form-control-enhanced" id="allergies" name="allergies" placeholder="e.g. None, Penicillin, Dust">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="health_issues" class="form-label small fw-semibold text-secondary">Current Health Conditions</label>
+                                <input type="text" class="form-control form-control-enhanced" id="health_issues" name="health_issues" placeholder="e.g. None, Diabetes, Blood Pressure">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Lifestyle Habits -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-amber">
+                                <i class="fa-solid fa-wine-glass"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">4. Lifestyle Habits</h6>
+                                <span class="text-muted small">Habitual risk factors assessment</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="smoking_habit" class="form-label small fw-semibold text-secondary">Smoking Habit? <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="smoking_habit" name="smoking_habit" required>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="alcohol_consumption" class="form-label small fw-semibold text-secondary">Alcohol Consumption? <span class="text-danger">*</span></label>
+                                <select class="form-select form-control-enhanced" id="alcohol_consumption" name="alcohol_consumption" required>
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: In Case of Emergency -->
+                    <div class="form-block-card">
+                        <div class="form-block-header">
+                            <div class="form-block-icon icon-purple">
+                                <i class="fa-solid fa-phone-volume"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">5. Emergency Kin Details</h6>
+                                <span class="text-muted small">Next-of-kin contact for verification</span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="emergency_contact_name" class="form-label small fw-semibold text-secondary">Family Member Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-enhanced" id="emergency_contact_name" name="emergency_contact_name" placeholder="Relative Name" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="emergency_contact_relationship" class="form-label small fw-semibold text-secondary">Relationship <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-enhanced" id="emergency_contact_relationship" name="emergency_contact_relationship" placeholder="Parent / Spouse / Sibling" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="emergency_contact_phone" class="form-label small fw-semibold text-secondary">Emergency Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control form-control-enhanced" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="+91 99887 76655" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Consent Option -->
+                    <div class="form-check mb-4 p-3 bg-light rounded-3 border d-flex align-items-center gap-2">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" id="terms_agreed" name="terms_agreed" value="1" required style="width: 20px; height: 20px;">
+                        <label class="form-check-label text-dark fw-semibold small mb-0" for="terms_agreed">
+                            I solemnly agree to the above details and pledge to donate my organ to save lives.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3 shadow fs-6 fw-bold">
+                        <i class="fa-solid fa-heart-circle-check me-2"></i> Register Organ Pledge
+                    </button>
+                    </fieldset>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section: Download Donation Certificate Box -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-12">
+            <div class="donor-portal-card p-4 border border-2 border-primary border-opacity-25">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="p-3 bg-primary bg-opacity-10 rounded-circle text-primary me-3 flex-shrink-0">
+                        <i class="fa-solid fa-award fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-primary fw-bold mb-1">Download Official Organ Donation Certificate</h4>
+                        <p class="text-muted small mb-0">Enter your issued <strong>Donation ID</strong> (provided after registration or by partner hospital) to verify and download your certificate.</p>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <!-- Search Certificate Form -->
+                <form method="POST" class="row g-3 align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="check_certificate">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-1"><i class="fa-solid fa-id-card text-primary"></i></span>
+                            <input type="text" class="form-control form-control-enhanced py-2" name="donation_id" placeholder="Enter Donation ID (e.g. LL-DONOR-0001)" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2 shadow-sm fs-6 fw-semibold">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i> Verify & Find Certificate
+                        </button>
+                    </div>
+                </form>
+
+                {% if searched_cert and found_donation %}
+                    <!-- Verified Certificate Result Card -->
+                    <div class="mt-4 p-4 rounded-3 bg-success bg-opacity-10 border border-success">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div>
+                                <h5 class="text-success fw-bold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Certificate Verified & Ready!</h5>
+                                <p class="mb-1 text-dark">Donor: <strong>{{ found_donation.name }}</strong> | Organ: <strong>{{ found_donation.organ_name }}</strong></p>
+                                <span class="badge bg-success">Donation ID: {{ found_donation.donation_id }}</span>
+                                <span class="badge bg-primary ms-1">Issued By: {{ found_donation.certificate_issued_by|default:"LifeLink Partner Hospital" }}</span>
+                            </div>
+                            <div>
+                                <a href="{% url 'certificate_view' donation_id=found_donation.donation_id %}" target="_blank" class="btn btn-success fw-semibold px-4 py-2 shadow"><i class="fa-solid fa-file-arrow-down me-2"></i> View & Print Certificate</a>
+                            </div>
+                        </div>
+
+                        <!-- Special privilege note snippet -->
+                        <div class="mt-3 p-2 bg-white rounded border border-success-subtle small text-dark">
+                            <i class="fa-solid fa-gift text-warning me-1"></i> Includes <strong>4 family members checkup (4 times per person)</strong> + <strong>20% off on medicines for 2 years</strong>.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const hospitalData = [
+            {% for h in hospitals %}
+                { id: "{{ h.id }}", name: "{{ h.name|escapejs }}", city: "{{ h.city|escapejs }}" },
+            {% endfor %}
+        ];
+
+        const citySelect = document.getElementById('city');
+        const hospitalSelect = document.getElementById('suggested_hospital');
+        const suggestionNotice = document.getElementById('hospital_suggestion_notice');
+
+        if (citySelect) {
+            citySelect.addEventListener('change', function() {
+                const selectedCity = this.value;
+                hospitalSelect.innerHTML = '<option value="" disabled selected>Select suggested hospital...</option>';
+                
+                const matches = hospitalData.filter(h => h.city.toLowerCase() === selectedCity.toLowerCase());
+                
+                if (matches.length > 0) {
+                    matches.forEach(h => {
+                        const opt = document.createElement('option');
+                        opt.value = h.name;
+                        opt.textContent = `${h.name} (${h.city})`;
+                        hospitalSelect.appendChild(opt);
+                    });
+                    hospitalSelect.options[1].selected = true; // Preselect top suggested hospital
+                    suggestionNotice.innerHTML = `<i class="fa-solid fa-lightbulb text-warning me-1"></i> Suggested <strong>${matches.length}</strong> hospital center(s) operating in ${selectedCity}.`;
+                    suggestionNotice.className = "form-text text-success small mt-1";
+                } else {
+                    hospitalData.forEach(h => {
+                        const opt = document.createElement('option');
+                        opt.value = h.name;
+                        opt.textContent = `${h.name} (${h.city})`;
+                        hospitalSelect.appendChild(opt);
+                    });
+                    suggestionNotice.innerHTML = `<i class="fa-solid fa-circle-info text-info me-1"></i> No exact hospital node in ${selectedCity}, showing nearest regional centers.`;
+                    suggestionNotice.className = "form-text text-muted small mt-1";
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,142 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Local Donors | LifeLink Hospital{% endblock %}
+
+{% block page_title %}Local City Donors{% endblock %}
+
+{% block content %}
+<style>
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .data-table th {
+        padding: 12px;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .data-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 14px;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+    .badge-blue { background: #0f52ba; }
+    .badge-green { background: #28a745; }
+    .badge-purple { background: #6A1B9A; }
+</style>
+
+<div class="data-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Donor Name</th>
+                <th>Age/Gender</th>
+                <th>Blood Group</th>
+                <th>City</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Pledged Organs</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for donor in donors %}
+            <tr>
+                <td><strong>{{ donor.full_name }}</strong></td>
+                <td>{{ donor.age }} yrs / {{ donor.gender }}</td>
+                <td><span class="badge badge-purple">{{ donor.blood_group }}</span></td>
+                <td>{{ donor.city }}</td>
+                <td>{{ donor.phone }}</td>
+                <td>{{ donor.email }}</td>
+                <td>
+                    {% for organ in donor.organs.all %}
+                        <span class="badge badge-blue">{{ organ.organ_name }}</span>
+                    {% empty %}
+                        <span class="text-muted">None</span>
+                    {% endfor %}
+                </td>
+                <td><span class="badge badge-green">{{ donor.status }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: #999; padding: 30px;">No registered donors found in {{ hospital.city }}.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="data-card" style="margin-top: 30px;">
+    <h3 style="color: #0f52ba; margin-bottom: 15px; font-size: 20px;"><i class="fa-solid fa-award"></i> Certificate Approval Desk (Yes / No)</h3>
+    <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Approve or reject organ donation certificates. Approved certificates will instantly generate a Donation ID and sync to the Admin Panel.</p>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Donor Name</th>
+                <th>Donation ID</th>
+                <th>Pledged Organ</th>
+                <th>Blood Group</th>
+                <th>City & Phone</th>
+                <th>Certificate Issued?</th>
+                <th style="text-align: right;">Approval Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in registered_donations %}
+            <tr>
+                <td><strong>{{ reg.name }}</strong></td>
+                <td><strong style="color: #0f52ba;">{{ reg.donation_id|default:"Pending" }}</strong></td>
+                <td><span class="badge badge-blue">{{ reg.organ_name }}</span></td>
+                <td><span class="badge badge-purple">{{ reg.blood_group }}</span></td>
+                <td>{{ reg.city|default:"Ahmedabad" }} / {{ reg.phone }}</td>
+                <td>
+                    {% if reg.is_certificate_issued %}
+                        <span class="badge badge-green"><i class="fa-solid fa-check me-1"></i> Yes (Approved)</span>
+                    {% else %}
+                        <span class="badge" style="background: #e53935;"><i class="fa-solid fa-xmark me-1"></i> No (Pending/Rejected)</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right;">
+                    <form method="POST" action="{% url 'issue_donation_id' %}" style="display: inline-flex; gap: 8px; align-items: center;">
+                        {% csrf_token %}
+                        <input type="hidden" name="registration_id" value="{{ reg.id }}">
+                        <input type="hidden" name="custom_donation_id" value="{{ reg.donation_id|default:'' }}">
+                        <input type="hidden" name="issuing_authority" value="{{ hospital.name }}">
+                        
+                        <select name="decision" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px;" required>
+                            <option value="Yes" {% if reg.is_certificate_issued %}selected{% endif %}>Yes (Approve)</option>
+                            <option value="No" {% if not reg.is_certificate_issued %}selected{% endif %}>No (Reject)</option>
+                        </select>
+                        
+                        <button type="submit" style="background: #28a745; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: #999; padding: 25px;">No donor pledges registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,901 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block page_title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="cards">
+
+    <div class="card blue">
+
+        <div class="icon">
+            <i class="fa-solid fa-hospital"></i>
+        </div>
+
+        <h1 class="counter" data-target="{{ hospital_count }}">0</h1>
+
+        <p>Total Hospitals</p>
+
+    </div>
+
+
+    <div class="card green">
+
+        <div class="icon">
+            <i class="fa-solid fa-user-doctor"></i>
+        </div>
+
+        <h1 class="counter" data-target="{{ doctor_count }}">0</h1>
+
+        <p>Total Doctors</p>
+
+    </div>
+
+
+    <div class="card purple">
+
+        <div class="icon">
+            <i class="fa-solid fa-heart-circle-check"></i>
+        </div>
+
+        <h1 class="counter" data-target="{{ organ_count }}">0</h1>
+
+        <p>Total Organs</p>
+
+    </div>
+
+
+    <div class="card orange">
+
+        <div class="icon">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+        </div>
+
+        <h1 class="counter" data-target="{{ donor_count }}">0</h1>
+
+        <p>Total Donors</p>
+
+    </div>
+
+
+    <div class="card red">
+
+        <div class="icon">
+            <i class="fa-solid fa-user-injured"></i>
+        </div>
+
+        <h1 class="counter" data-target="{{ recipient_count }}">0</h1>
+
+        <p>Total Recipients</p>
+
+    </div>
+
+</div>
+<div class="analytics">
+
+    <div class="chart-card">
+
+        <div class="card-header">
+            <h3>Monthly Donor Registration</h3>
+        </div>
+
+        <canvas id="donorChart"></canvas>
+
+    </div>
+
+    <div class="activity-card">
+
+        <div class="card-header">
+            <h3>Recent Activities</h3>
+        </div>
+
+        <div class="activity">
+
+            <div class="activity-item">
+                <i class="fa-solid fa-circle-plus"></i>
+                <div>
+                    <strong>New Donor Added</strong>
+                    <p>Rahul Patel - 5 minutes ago</p>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <i class="fa-solid fa-hospital"></i>
+                <div>
+                    <strong>Hospital Updated</strong>
+                    <p>Apollo Hospital - Today</p>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <i class="fa-solid fa-heart"></i>
+                <div>
+                    <strong>Kidney Available</strong>
+                    <p>AIIMS Delhi</p>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <i class="fa-solid fa-user-check"></i>
+                <div>
+                    <strong>Recipient Approved</strong>
+                    <p>10 minutes ago</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="bottom-section">
+
+    <!-- Organ Availability -->
+    <div class="organ-card">
+
+        <h3>Organ Availability</h3>
+
+        <div class="organ-grid">
+
+            <div class="organ-item">
+                <i class="fa-solid fa-heart"></i>
+                <span>Heart</span>
+                <strong>12</strong>
+            </div>
+
+            <div class="organ-item">
+                <i class="fa-solid fa-lungs"></i>
+                <span>Lungs</span>
+                <strong>18</strong>
+            </div>
+
+            <div class="organ-item">
+                <i class="fa-solid fa-eye"></i>
+                <span>Cornea</span>
+                <strong>35</strong>
+            </div>
+
+            <div class="organ-item">
+                <i class="fa-solid fa-droplet"></i>
+                <span>Liver</span>
+                <strong>9</strong>
+            </div>
+
+            <div class="organ-item">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+                <span>Kidney</span>
+                <strong>22</strong>
+            </div>
+
+            <div class="organ-item">
+                <i class="fa-solid fa-brain"></i>
+                <span>Brain Tissue</span>
+                <strong>5</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+
+    <div class="quick-card">
+
+        <h3>Quick Actions</h3>
+
+        <a href="{% url 'admin:add_hospital' %}" class="quick-btn">
+            <i class="fa-solid fa-hospital"></i> Add Hospital
+        </a>
+
+        <a href="{% url 'admin:add_doctor' %}" class="quick-btn">
+            <i class="fa-solid fa-user-doctor"></i> Add Doctor
+        </a>
+
+        <a href="{% url 'admin:add_organ' %}" class="quick-btn">
+            <i class="fa-solid fa-heart-circle-check"></i> Add Organ
+        </a>
+
+        <a href="{% url 'admin:add_donor' %}" class="quick-btn">
+            <i class="fa-solid fa-hand-holding-heart"></i> Add Donor
+        </a>
+
+        <a href="{% url 'admin:certificate_dashboard' %}" class="quick-btn" style="background: #FB8C00;">
+            <i class="fa-solid fa-award"></i> View Certificates
+        </a>
+
+    </div>
+
+</div>
+<div class="table-card">
+
+    <div class="card-header">
+        <h3>Latest Donors</h3>
+    </div>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Name</th>
+            <th>Organ</th>
+            <th>City / Hospital</th>
+            <th>Status</th>
+            <th style="text-align: center;">Action</th>
+
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for donor in latest_donors %}
+
+        <tr>
+
+            <td><strong>{{ donor.full_name }}</strong></td>
+
+            <td>
+            {% for organ in donor.organs.all %}
+                {{ organ.organ_name }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                {{ donor.organ_name|default:"—" }}
+            {% endfor %}
+            </td>
+
+            <td>{{ donor.city }}</td>
+
+            <td>
+                <a href="{% url 'admin:toggle_donor_status' donor.id %}" title="Click to toggle status (Active / Pending)" style="text-decoration: none;">
+                    {% if donor.status == 'Verified' or donor.status == 'Approved' or donor.status == 'Active' or not donor.status %}
+                        <span class="status active" style="cursor: pointer;">
+                            Active <i class="fa-solid fa-arrows-rotate ms-1" style="font-size: 0.75rem; opacity: 0.8;"></i>
+                        </span>
+                    {% elif donor.status == 'Pending' %}
+                        <span class="status pending" style="cursor: pointer;">
+                            Pending <i class="fa-solid fa-arrows-rotate ms-1" style="font-size: 0.75rem; opacity: 0.8;"></i>
+                        </span>
+                    {% else %}
+                        <span class="status inactive" style="cursor: pointer;">
+                            {{ donor.status }} <i class="fa-solid fa-arrows-rotate ms-1" style="font-size: 0.75rem; opacity: 0.8;"></i>
+                        </span>
+                    {% endif %}
+                </a>
+            </td>
+
+            <td style="text-align: center;">
+                <a href="{% url 'admin:delete_donor' donor.id %}" class="btn-delete-row" onclick="return confirm('Are you sure you want to delete donor {{ donor.full_name }}?');">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                </a>
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="5" style="text-align: center; color: #888; padding: 20px;">
+
+                No donors available.
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="table-card" style="margin-top: 30px;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3><i class="fa-solid fa-hospital me-2" style="color: #1565C0;"></i>Affiliated Hospitals & Network Status</h3>
+        <a href="{% url 'admin:hospital_list' %}" style="color: #1565C0; font-weight: 600; text-decoration: none; font-size: 14px;">View All Hospitals →</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Hospital Name</th>
+            <th>City / Location</th>
+            <th>Emergency Desk Phone</th>
+            <th>Available / Total Beds</th>
+            <th>Network Status</th>
+            <th style="text-align: center;">Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for hospital in recent_hospitals %}
+        <tr>
+            <td><strong>{{ hospital.name }}</strong></td>
+            <td>{{ hospital.city }}</td>
+            <td>{{ hospital.contact_number|default:hospital.phone|default:"N/A" }}</td>
+            <td>
+                <span style="font-weight: 600; color: #1565C0;">{{ hospital.available_beds }}</span> / {{ hospital.total_beds }} Beds
+            </td>
+            <td>
+                <span class="status active">
+                    Active Node
+                </span>
+            </td>
+            <td style="text-align: center;">
+                <a href="{% url 'admin:delete_hospital' hospital.id %}" class="btn-delete-row" onclick="return confirm('Are you sure you want to remove hospital {{ hospital.name }}?');">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="text-align: center; color: #888; padding: 20px;">
+                No registered hospitals available.
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<style>
+
+.cards{
+
+display:grid;
+
+grid-template-columns:repeat(5,1fr);
+
+gap:25px;
+
+margin-top:20px;
+
+}
+
+.card{
+
+background:white;
+
+padding:30px;
+
+border-radius:18px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+transition:.4s;
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+.card:hover{
+
+transform:translateY(-8px);
+
+}
+
+.card::before{
+
+content:"";
+
+position:absolute;
+
+top:0;
+
+left:0;
+
+width:100%;
+
+height:6px;
+
+}
+
+.blue::before{
+
+background:#1E88E5;
+
+}
+
+.green::before{
+
+background:#43A047;
+
+}
+
+.purple::before{
+
+background:#8E24AA;
+
+}
+
+.orange::before{
+
+background:#FB8C00;
+
+}
+
+.red::before{
+
+background:#E53935;
+
+}
+
+.icon{
+
+width:70px;
+
+height:70px;
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+font-size:28px;
+
+color:white;
+
+margin-bottom:20px;
+
+}
+
+.blue .icon{
+
+background:#1E88E5;
+
+}
+
+.green .icon{
+
+background:#43A047;
+
+}
+
+.purple .icon{
+
+background:#8E24AA;
+
+}
+
+.orange .icon{
+
+background:#FB8C00;
+
+}
+
+.red .icon{
+
+background:#E53935;
+
+}
+
+.card h1{
+
+font-size:42px;
+
+margin:10px 0;
+
+}
+
+.card p{
+
+font-size:18px;
+
+color:#666;
+
+}
+
+.analytics{
+
+display:grid;
+
+grid-template-columns:2fr 1fr;
+
+gap:25px;
+
+margin-top:35px;
+
+}
+
+.chart-card,
+.activity-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.card-header{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-bottom:20px;
+
+}
+
+.card-header h3{
+
+font-size:22px;
+
+}
+
+.activity-item{
+
+display:flex;
+
+gap:15px;
+
+align-items:flex-start;
+
+padding:18px 0;
+
+border-bottom:1px solid #eee;
+
+}
+
+.activity-item:last-child{
+
+border:none;
+
+}
+
+.activity-item i{
+
+font-size:20px;
+
+color:#1565C0;
+
+margin-top:5px;
+
+}
+
+.activity-item p{
+
+font-size:14px;
+
+color:#777;
+
+margin-top:4px;
+
+}
+
+.bottom-section{
+
+display:grid;
+
+grid-template-columns:2fr 1fr;
+
+gap:25px;
+
+margin-top:30px;
+
+}
+
+.organ-card,
+.quick-card{
+
+background:white;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.organ-grid{
+
+display:grid;
+
+grid-template-columns:repeat(3,1fr);
+
+gap:18px;
+
+margin-top:20px;
+
+}
+
+.organ-item{
+
+background:#f6f9fc;
+
+border-radius:15px;
+
+padding:20px;
+
+text-align:center;
+
+transition:.3s;
+
+}
+
+.organ-item:hover{
+
+transform:translateY(-5px);
+
+background:#eaf4ff;
+
+}
+
+.organ-item i{
+
+font-size:30px;
+
+color:#1565C0;
+
+margin-bottom:10px;
+
+}
+
+.organ-item span{
+
+display:block;
+
+font-weight:600;
+
+margin:10px 0;
+
+}
+
+.organ-item strong{
+
+font-size:24px;
+
+color:#1565C0;
+
+}
+
+.quick-btn{
+
+display:block;
+
+padding:15px;
+
+margin-top:15px;
+
+border-radius:12px;
+
+background:#1565C0;
+
+color:white;
+
+text-decoration:none;
+
+transition:.3s;
+
+font-weight:600;
+
+}
+
+.quick-btn:hover{
+
+background:#0d47a1;
+
+transform:translateX(5px);
+
+}
+
+.quick-btn i{
+
+margin-right:10px;
+
+}
+
+.table-card{
+
+margin-top:30px;
+
+background:white;
+
+padding:25px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:20px;
+
+}
+
+th{
+
+background:#1565C0;
+
+color:white;
+
+padding:15px;
+
+text-align:left;
+
+}
+
+td{
+
+padding:15px;
+
+border-bottom:1px solid #eee;
+
+}
+
+tr:hover{
+
+background:#f7fbff;
+
+}
+
+.status {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.3px;
+}
+.status.active {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid rgba(46, 125, 50, 0.25);
+}
+.status.active::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #2e7d32;
+    box-shadow: 0 0 8px #2e7d32;
+    animation: pulse-dot 1.8s infinite;
+}
+@keyframes pulse-dot {
+    0% { transform: scale(0.95); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+    100% { transform: scale(0.95); opacity: 1; }
+}
+.status.pending {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid rgba(230, 81, 0, 0.25);
+}
+.status.inactive {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid rgba(198, 40, 40, 0.25);
+}
+.btn-delete-row {
+    background: #ffebee;
+    color: #d32f2f;
+    border: 1px solid rgba(211, 47, 47, 0.3);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+.btn-delete-row:hover {
+    background: #d32f2f;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.25);
+    transform: translateY(-1px);
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+const counters=document.querySelectorAll(".counter");
+
+counters.forEach(counter=>{
+
+const update=()=>{
+
+const target=+counter.dataset.target;
+
+const count=+counter.innerText;
+
+const speed=40;
+
+const inc=Math.ceil(target/speed);
+
+if(count<target){
+
+counter.innerText=count+inc;
+
+setTimeout(update,40);
+
+}else{
+
+counter.innerText=target;
+
+}
+
+}
+
+update();
+
+});
+
+const ctx=document.getElementById('donorChart');
+
+new Chart(ctx,{
+
+type:'line',
+
+data:{
+
+labels: {{ chart_labels|safe }},
+
+datasets:[{
+
+label:'Donors',
+
+data: {{ chart_data|safe }},
+
+borderColor:'#1565C0',
+
+backgroundColor:'rgba(21,101,192,.15)',
+
+fill:true,
+
+tension:.4
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+
+display:false
+
+}
+
+}
+
+}
+
+});
+
+</script>
+
+{% endblock %}

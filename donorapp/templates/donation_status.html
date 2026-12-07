@@ -1,0 +1,115 @@
+{% extends 'donorapp/donor_base.html' %}
+{% load static %}
+
+{% block donor_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <h3 class="text-primary mb-3"><i class="fa-solid fa-clipboard-list text-success me-2"></i>Organ Donation Registry Tracking</h3>
+    <p class="text-muted small">Monitor the progress of your registered donation consents. Every donation must undergo medical checks before being marked as "Approved" and active in the central matching registry.</p>
+    
+    <hr class="my-3">
+    
+    {% for donation in donations %}
+        <div class="p-4 mb-4 rounded border border-light bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1 text-dark"><strong>{{ donation.organ.name }} Donation</strong></h5>
+                    <span class="text-muted small"><i class="fa-solid fa-hashtag me-1"></i>Consent ID: LL-DON-{{ donation.id|stringformat:"04d" }}</span>
+                </div>
+                
+                <div>
+                    {% if donation.status == 'Pending' %}
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="fa-solid fa-spinner fa-spin me-1"></i> Pending Screening</span>
+                    {% elif donation.status == 'Approved' %}
+                        <span class="badge bg-success text-white px-3 py-2 fs-6"><i class="fa-solid fa-circle-check me-1"></i> Approved & Listed</span>
+                    {% elif donation.status == 'Completed' %}
+                        <span class="badge bg-primary text-white px-3 py-2 fs-6"><i class="fa-solid fa-handshake me-1"></i> Completed</span>
+                    {% else %}
+                        <span class="badge bg-secondary text-white px-3 py-2 fs-6">{{ donation.status }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Horizontal Progress Timeline -->
+            <div class="row text-center mt-4 timeline-row">
+                <div class="col-md-3 timeline-step {% if donation.status == 'Pending' or donation.status == 'Approved' or donation.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-file-signature"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Consent Logged</strong>
+                    <span class="text-muted extra-small">{{ donation.registered_at|date:"d M Y" }}</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if donation.status == 'Approved' or donation.status == 'Completed' %}completed{% elif donation.status == 'Pending' %}active{% endif %}">
+                    <div class="step-icon mx-auto">
+                        {% if donation.status == 'Pending' %}<i class="fa-solid fa-spinner fa-spin text-warning"></i>{% else %}<i class="fa-solid fa-stethoscope"></i>{% endif %}
+                    </div>
+                    <strong class="d-block mt-2 text-dark small">Medical Screening</strong>
+                    <span class="text-muted extra-small">Check health status</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if donation.status == 'Approved' or donation.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-stamp"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Panel Approval</strong>
+                    <span class="text-muted extra-small">Registry certificate</span>
+                </div>
+                
+                <div class="col-md-3 timeline-step {% if donation.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon mx-auto"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                    <strong class="d-block mt-2 text-dark small">Matching Active</strong>
+                    <span class="text-muted extra-small">Organ matched</span>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-clipboard-list fa-3x text-muted opacity-30 mb-3"></i>
+            <p class="text-muted mb-3">No active organ donations registered.</p>
+            <a href="{% url 'donor:donate_organ' %}" class="btn btn-primary-custom"><i class="fa-solid fa-hand-holding-heart me-2"></i> Register Consent</a>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+/* Custom horizontal progress timeline styling */
+.timeline-row {
+    position: relative;
+}
+.timeline-row::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 12.5%;
+    width: 75%;
+    height: 3px;
+    background-color: #dee2e6;
+    z-index: 1;
+}
+.timeline-step {
+    position: relative;
+    z-index: 2;
+}
+.step-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 1.1rem;
+    transition: var(--transition-smooth);
+}
+.timeline-step.completed .step-icon {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: #fff;
+}
+.timeline-step.active .step-icon {
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+}
+.extra-small {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

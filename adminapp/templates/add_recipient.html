@@ -1,0 +1,44 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}{% if edit %}Edit{% else %}Add{% endif %} Recipient{% endblock %}
+{% block page_title %}{% if edit %}Edit{% else %}Add{% endif %} Recipient{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <div class="left">
+        <i class="fa-solid fa-user-injured"></i>
+        <h1>{% if edit %}Update{% else %}Register{% endif %} Recipient</h1>
+        <p>Manage patient organ requests and recipient records in the LifeLink system.</p>
+    </div>
+    <div class="right">
+        <h2>Recipient Details</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<small style="color:red;">{{ field.errors }}</small>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit">{% if edit %}Update{% else %}Save{% endif %} Recipient</button>
+        </form>
+    </div>
+</div>
+
+<style>
+.container{width:100%;max-width:1100px;display:grid;grid-template-columns:40% 60%;background:white;border-radius:20px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.12);}
+.left{background:linear-gradient(135deg,#7B1FA2,#1565C0);color:white;padding:50px;display:flex;flex-direction:column;justify-content:center;}
+.left i{font-size:70px;margin-bottom:20px;}
+.left h1{font-size:32px;margin-bottom:15px;}
+.right{padding:40px;}
+.right h2{color:#1565C0;margin-bottom:25px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;margin-bottom:6px;font-weight:bold;}
+.form-group input,.form-group select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;}
+button{background:#1565C0;color:white;border:none;padding:14px 30px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:10px;}
+button:hover{background:#0F4C81;}
+</style>
+
+{% endblock %}

@@ -1,0 +1,271 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeLink | Donor Panel{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: #eef4fb;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #1565C0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            color: white;
+            padding-top: 30px;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon i {
+            font-size: 24px;
+            color: #1565C0;
+            animation: beat 1s infinite;
+        }
+
+        .logo h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .logo p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 24px;
+            margin: 6px 15px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .sidebar a i {
+            font-size: 18px;
+            width: 22px;
+        }
+
+        .sidebar a.active-menu-item {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #1565C0;
+            object-fit: cover;
+        }
+
+        .profile i {
+            font-size: 20px;
+            cursor: pointer;
+            color: #1565C0;
+            position: relative;
+        }
+
+        .profile .bell-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #E53935;
+            color: white;
+            font-size: 9px;
+            padding: 2px 5px;
+            border-radius: 50%;
+            border: 1px solid white;
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 30px;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <div>
+                <h2>LifeLink</h2>
+                <p>Saves Lives</p>
+            </div>
+        </div>
+        
+        <nav>
+            <a class="{% if active_tab == 'dashboard' %}active-menu-item{% endif %}" href="{% url 'donor:dashboard' %}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="{% if active_tab == 'profile' %}active-menu-item{% endif %}" href="{% url 'donor:profile' %}">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>My Profile</span>
+            </a>
+            <a class="{% if active_tab == 'donate' %}active-menu-item{% endif %}" href="{% url 'donor:donate_organ' %}">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+                <span>Donate Organ</span>
+            </a>
+            <a class="{% if active_tab == 'status' %}active-menu-item{% endif %}" href="{% url 'donor:donation_status' %}">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Donation Status</span>
+            </a>
+            <a class="{% if active_tab == 'appointments' %}active-menu-item{% endif %}" href="{% url 'donor:appointments' %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a class="{% if active_tab == 'notifications' %}active-menu-item{% endif %}" href="{% url 'donor:notifications' %}">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+            <a class="{% if active_tab == 'settings' %}active-menu-item{% endif %}" href="{% url 'donor:settings' %}">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Settings</span>
+            </a>
+            <a class="text-danger mt-4" href="{% url 'donor:logout' %}">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </div>
+    
+    <div class="main-wrapper">
+        <div class="topbar">
+            <h2>
+                {% block page_title %}Dashboard{% endblock %}
+            </h2>
+            <div class="profile">
+                <div class="position-relative me-3">
+                    <i class="fa-regular fa-bell"></i>
+                    {% if unread_notifications > 0 %}
+                        <span class="bell-badge">{{ unread_notifications }}</span>
+                    {% endif %}
+                </div>
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Profile Photo">
+                {% else %}
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
+                        {{ profile.user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <strong style="color: #333; font-size: 14px;">{{ profile.full_name|default:profile.user.username }}</strong>
+                    <br>
+                    <small style="color: #888; font-size: 11px;">Donor Profile</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-container">
+            {% block donor_content %}{% endblock %}
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

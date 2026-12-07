@@ -1,0 +1,149 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeLink | Contact Us{% endblock %}
+
+{% block hero_carousel_items %}
+    <!-- Slide 1: Contact -->
+    <div class="carousel-item active h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Contact Desk</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Get In Touch</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Have questions about donation, pairing algorithms, or hospital enrollment? Drop us a line.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Contact -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-primary mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Emergency Line</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">24/7 Helpline Support</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">Immediate emergency coordination desk for urgent donor referrals and hospital mapping.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Contact -->
+    <div class="carousel-item h-100">
+        <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1527613426441-4da17471b66d?q=80&w=1200&auto=format&fit=crop');"></div>
+        <div class="hero-slide-overlay"></div>
+        <div class="carousel-caption d-flex align-items-center h-100 text-start px-0">
+            <div class="container hero-container">
+                <div class="row align-items-center text-white">
+                    <div class="col-md-9">
+                        <div class="animate-item line-1">
+                            <span class="badge bg-success mb-2 px-3 py-2 text-uppercase fw-semibold tracking-wider">Support Desk</span>
+                        </div>
+                        <div class="animate-item line-2">
+                            <h1 class="display-5 mb-3 fw-bold">Transplant Coordination</h1>
+                        </div>
+                        <div class="animate-item line-3">
+                            <p class="lead fs-5 mb-0 text-light opacity-90">We are here to assist patients, donors, and hospitals at every step of the transit timeline.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4 scroll-reveal">
+        <!-- Contact Form Card -->
+        <div class="col-md-7">
+            <div class="glass-card p-4 bg-white contact-form-card">
+                <h3 class="mb-4 text-primary"><i class="fa-solid fa-paper-plane me-2 text-success"></i>Send a Message</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label font-weight-bold">Full Name</label>
+                            <input type="text" class="form-control form-control-custom" id="name" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control form-control-custom" id="email" name="email" placeholder="john@example.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control form-control-custom" id="subject" name="subject" placeholder="Enquiry about donation..." required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="message" class="form-label">Your Message</label>
+                        <textarea class="form-control form-control-custom" id="message" name="message" rows="5" placeholder="Write your details here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-envelope-open-text me-2"></i> Submit Inquiry</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact details Card -->
+        <div class="col-md-5">
+            <div class="glass-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h3 class="mb-4 text-success"><i class="fa-solid fa-address-book me-2 text-primary"></i>Information Desk</h3>
+                    <p class="text-muted">Our dedicated coordination team operates 24/7 for urgent organ matching and transport logistics support. For clinical queries, you can reach out directly via these channels.</p>
+                    
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle me-3"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <h6 class="mb-0">Helpline Phone</h6>
+                                <p class="text-muted mb-0">+91 265 244 5566 (Office) / +91 99988 87766 (Emergency Line)</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success bg-opacity-10 text-success p-3 rounded-circle me-3"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <h6 class="mb-0">Coordination Email</h6>
+                                <p class="text-muted mb-0">match@lifelink.org / support@lifelink.org</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-circle me-3"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <h6 class="mb-0">Headquarters</h6>
+                                <p class="text-muted mb-0">101, Medical Park Way, Vadodara, Gujarat - 390002</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top border-light pt-3 mt-4">
+                    <span class="badge bg-danger p-2 rounded"><i class="fa-solid fa-circle-exclamation me-1"></i> Urgent Note</span>
+                    <p class="text-muted small mt-2 mb-0">If you are a hospital manager requesting urgent emergency transfer setup, please log in directly and issue an active Transit Order from your hospital panel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

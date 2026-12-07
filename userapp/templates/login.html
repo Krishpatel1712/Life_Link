@@ -1,0 +1,51 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Login{% endblock %}
+
+{% block hero %}
+<!-- No standard hero here to keep login compact and clean -->
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="glass-card p-5 bg-white shadow-lg text-center login-card-zoom">
+                <!-- Brand logo representation -->
+                <div class="mb-4 d-inline-block p-3 bg-primary bg-opacity-10 rounded-circle text-primary">
+                    <i class="fa-solid fa-lock-open fa-2x"></i>
+                </div>
+                
+                <h3 class="mb-3 text-primary">User Login</h3>
+                <p class="text-muted mb-4">Access your Patient Portal to request organs, track transit status, and view appointments.</p>
+                
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3 text-start">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" class="form-control form-control-custom border-start-0" id="username" name="username" placeholder="enter username" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4 text-start">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-key"></i></span>
+                            <input type="password" class="form-control form-control-custom border-start-0" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-custom w-100 py-3 mb-3"><i class="fa-solid fa-right-to-bracket me-2"></i> Log In</button>
+                </form>
+                
+                <div class="border-top border-light pt-3 mt-3">
+                    <p class="text-muted small mb-0">Don't have an account? <a href="{% url 'signup' %}" class="text-success font-weight-bold">Register</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

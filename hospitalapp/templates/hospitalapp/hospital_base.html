@@ -1,0 +1,249 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>{% block title %}LifeLink Hospital Portal{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body{
+display:flex;
+background:#f4f7fc;
+min-height:100vh;
+}
+/* Sidebar */
+.sidebar{
+width:260px;
+background:linear-gradient(180deg, #0f52ba, #1e90ff, #00ced1);
+position:fixed;
+left:0;
+top:0;
+height:100vh;
+color:white;
+padding-top:25px;
+box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+z-index: 10;
+}
+.logo{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+padding-bottom:25px;
+margin-bottom:20px;
+border-bottom:1px solid rgba(255,255,255,0.15);
+}
+.logo-icon{
+width:50px;
+height:50px;
+background:white;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+.logo-icon i{
+font-size:26px;
+color:#0f52ba;
+animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+0% { transform: scale(1); }
+50% { transform: scale(1.15); }
+100% { transform: scale(1); }
+}
+.logo h2{
+font-size:24px;
+font-weight:700;
+letter-spacing:0.5px;
+}
+.sidebar-menu {
+list-style: none;
+padding: 0;
+margin: 0;
+}
+.sidebar-menu li a{
+display:flex;
+align-items:center;
+gap:15px;
+padding:14px 25px;
+margin:5px 15px;
+border-radius:12px;
+color:rgba(255,255,255,0.85);
+text-decoration:none;
+transition: all 0.3s ease;
+font-size:16px;
+font-weight: 500;
+}
+.sidebar-menu li a:hover, .sidebar-menu li.active a{
+background:rgba(255,255,255,0.2);
+color:white;
+transform:translateX(5px);
+}
+.sidebar-menu li a i{
+font-size:18px;
+width:24px;
+text-align:center;
+}
+
+/* Main Area */
+.main{
+margin-left:260px;
+width:calc(100% - 260px);
+display:flex;
+flex-direction:column;
+}
+.topbar{
+height:70px;
+background:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:0 35px;
+box-shadow:0 2px 10px rgba(0,0,0,0.05);
+position:sticky;
+top:0;
+z-index: 5;
+}
+.hospital-name {
+color: #0f52ba;
+font-size: 20px;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.profile{
+display:flex;
+align-items:center;
+gap:15px;
+}
+.profile img{
+width:40px;
+height:40px;
+border-radius:50%;
+border:2px solid #0f52ba;
+}
+.profile-info {
+text-align: right;
+}
+.profile-info strong {
+display: block;
+font-size: 14px;
+color: #333;
+}
+.profile-info small {
+color: #777;
+font-size: 11px;
+}
+.content{
+padding:35px;
+flex: 1;
+}
+.page-title {
+margin-bottom: 25px;
+font-size: 26px;
+color: #333;
+font-weight: 600;
+}
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="sidebar">
+<div class="logo">
+<div class="logo-icon">
+<i class="fa-solid fa-heart-pulse"></i>
+</div>
+<div>
+<h2>LifeLink</h2>
+<p style="font-size:11px; color:rgba(255,255,255,0.7); letter-spacing: 1px; text-transform: uppercase;">Hospital Portal</p>
+</div>
+</div>
+<ul class="sidebar-menu">
+<li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+<a href="{% url 'hospital:dashboard' %}">
+<i class="fa-solid fa-chart-line"></i> Dashboard
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'donors' %}active{% endif %}">
+<a href="{% url 'hospital:donors' %}">
+<i class="fa-solid fa-users"></i> Donors
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'patients' %}active{% endif %}">
+<a href="{% url 'hospital:patients' %}">
+<i class="fa-solid fa-user-injured"></i> Patients
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'organ_inventory' %}active{% endif %}">
+<a href="{% url 'hospital:organ_inventory' %}">
+<i class="fa-solid fa-circle-h"></i> Organ Inventory
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'organ_requests' %}active{% endif %}">
+<a href="{% url 'hospital:organ_requests' %}">
+<i class="fa-solid fa-rotate"></i> Organ Requests
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">
+<a href="{% url 'hospital:appointments' %}">
+<i class="fa-solid fa-calendar-check"></i> Appointments
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+<a href="{% url 'hospital:reports' %}">
+<i class="fa-solid fa-chart-pie"></i> Reports
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'doctor_test_case' or request.resolver_match.url_name == 'test_case' %}active{% endif %}">
+<a href="{% url 'admin:doctor_test_case' %}">
+<i class="fa-solid fa-user-md"></i> ML Test Case Entry
+</a>
+</li>
+<li class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+<a href="{% url 'hospital:settings' %}">
+<i class="fa-solid fa-gear"></i> Settings
+</a>
+</li>
+
+
+
+
+<li>
+<a href="{% url 'hospital:logout' %}">
+<i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+</a>
+</li>
+</ul>
+</div>
+<div class="main">
+<div class="topbar">
+<div class="hospital-name">
+<i class="fa-solid fa-hospital"></i> {{ hospital.name }}
+</div>
+<div class="profile">
+<div class="profile-info">
+<strong>{{ request.user.username|capfirst }}</strong>
+<small>{{ hospital.city }}</small>
+</div>
+{% if hospital.image %}
+    <img src="{{ hospital.image.url }}" alt="{{ hospital.name }}" onerror="this.onerror=null; this.src=(this.src.indexOf('hospitals/') !== -1) ? '/static/images/hospital_1.jpg' : '/static/images/{{ hospital.image.name }}';">
+{% else %}
+    <img src="{% static 'images/hospital_1.jpg' %}" alt="{{ hospital.name }}">
+{% endif %}
+</div>
+</div>
+<div class="content">
+<h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+{% block content %}{% endblock %}
+</div>
+</div>
+</body>
+</html>

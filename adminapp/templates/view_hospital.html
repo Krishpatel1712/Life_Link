@@ -1,0 +1,206 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load static %}
+
+{% block title %}
+Hospital Details
+{% endblock %}
+
+{% block page_title %}
+Hospital Details
+{% endblock %}
+
+{% block content %}
+
+<div class="hospital-profile">
+
+    <div class="cover">
+        {% if hospital.image %}
+            <img src="{{ hospital.image.url }}" alt="{{ hospital.name }}" onerror="this.onerror=null; this.src=(this.src.indexOf('hospitals/') !== -1) ? '/static/images/hospital_1.jpg' : '/static/images/{{ hospital.image.name }}';">
+        {% else %}
+            <div style="width: 100%; height: 200px; background: #eee; display: flex; align-items: center; justify-content: center; color: #888;">
+                No Cover Image Available
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="info">
+
+        <h1>{{ hospital.name }}</h1>
+
+        <p><i class="fa-solid fa-location-dot"></i> {{ hospital.address }}</p>
+
+        <p><i class="fa-solid fa-phone"></i> {{ hospital.phone }}</p>
+
+        <p><i class="fa-solid fa-envelope"></i> {{ hospital.email }}</p>
+
+        <p><i class="fa-solid fa-star"></i> {{ hospital.rating }}/5 Rating</p>
+
+    </div>
+
+</div>
+
+<div class="stats">
+
+    <div class="box">
+        <h2>{{ hospital.total_beds }}</h2>
+        <p>Total Beds</p>
+    </div>
+
+    <div class="box">
+        <h2>{{ hospital.available_beds }}</h2>
+        <p>Available Beds</p>
+    </div>
+
+    <div class="box">
+        <h2>{{ hospital.established }}</h2>
+        <p>Established</p>
+    </div>
+
+    <div class="box">
+        <h2>
+            {% if hospital.emergency %}
+                24×7
+            {% else %}
+                No
+            {% endif %}
+        </h2>
+        <p>Emergency</p>
+    </div>
+
+</div>
+
+<div class="description">
+
+    <h3>About Hospital</h3>
+
+    <p>{{ hospital.description }}</p>
+
+</div>
+
+<style>
+
+.hospital-profile{
+
+background:white;
+
+border-radius:20px;
+
+overflow:hidden;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+margin-bottom:30px;
+
+}
+
+.cover img{
+
+width:100%;
+
+height:350px;
+
+object-fit:cover;
+
+}
+
+.info{
+
+padding:30px;
+
+}
+
+.info h1{
+
+font-size:38px;
+
+margin-bottom:15px;
+
+color:#1565C0;
+
+}
+
+.info p{
+
+margin:12px 0;
+
+font-size:17px;
+
+}
+
+.info i{
+
+color:#1565C0;
+
+margin-right:10px;
+
+}
+
+.stats{
+
+display:grid;
+
+grid-template-columns:repeat(4,1fr);
+
+gap:20px;
+
+margin-bottom:30px;
+
+}
+
+.box{
+
+background:white;
+
+padding:25px;
+
+text-align:center;
+
+border-radius:18px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+transition:.3s;
+
+}
+
+.box:hover{
+
+transform:translateY(-6px);
+
+}
+
+.box h2{
+
+font-size:36px;
+
+color:#1565C0;
+
+margin-bottom:10px;
+
+}
+
+.description{
+
+background:white;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.description h3{
+
+margin-bottom:15px;
+
+font-size:26px;
+
+color:#1565C0;
+
+}
+
+</style>
+
+{% endblock %}

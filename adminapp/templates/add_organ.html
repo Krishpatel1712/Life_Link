@@ -1,0 +1,210 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}{% if edit %}Edit{% else %}Add{% endif %} Organ{% endblock %}
+{% block page_title %}{% if edit %}Edit{% else %}Add{% endif %} Organ{% endblock %}
+
+{% block content %}
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef4fb;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:40px;
+}
+
+.container{
+width:1150px;
+display:grid;
+grid-template-columns:40% 60%;
+background:#fff;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 15px 35px rgba(0,0,0,.12);
+}
+
+.left{
+background:linear-gradient(135deg,#009688,#1565C0);
+color:#fff;
+padding:50px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.left i{
+font-size:80px;
+margin-bottom:25px;
+}
+
+.left h1{
+font-size:38px;
+margin-bottom:20px;
+}
+
+.left p{
+font-size:18px;
+line-height:1.8;
+}
+
+.right{
+padding:45px;
+}
+
+.right h2{
+color:#1565C0;
+margin-bottom:25px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+.form-group label{
+display:block;
+margin-bottom:8px;
+font-weight:600;
+}
+
+.form-group input,
+.form-group select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:15px;
+outline:none;
+transition:.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+border-color:#1565C0;
+box-shadow:0 0 12px rgba(21,101,192,.2);
+}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+}
+
+button{
+width:100%;
+padding:15px;
+border:none;
+border-radius:10px;
+background:#1565C0;
+color:white;
+font-size:17px;
+cursor:pointer;
+transition:.3s;
+margin-top:10px;
+}
+
+button:hover{
+background:#0F4C81;
+transform:translateY(-2px);
+}
+
+</style>
+
+
+
+<div class="container">
+
+<div class="left">
+
+<i class="fa-solid fa-heart-circle-plus"></i>
+
+<h1>Organ Inventory</h1>
+
+<p>
+
+Manage organ availability for every hospital. Keep the inventory updated so hospitals always have the latest information.
+
+</p>
+
+</div>
+
+<div class="right">
+
+<h2>Add Organ</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<div class="form-group">
+
+<label>Hospital</label>
+
+{{ form.hospital }}
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Organ Name</label>
+
+{{ form.organ_name }}
+
+</div>
+
+<div class="form-group">
+
+<label>Blood Group</label>
+
+{{ form.blood_group }}
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Quantity</label>
+
+{{ form.quantity }}
+
+</div>
+
+<div class="form-group">
+
+<label>Status</label>
+
+{{ form.status }}
+
+</div>
+
+</div>
+
+<button type="submit">
+
+<i class="fa-solid fa-floppy-disk"></i>
+
+Save Organ
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

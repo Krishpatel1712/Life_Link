@@ -1,0 +1,193 @@
+{% extends 'hospitalapp/hospital_base.html' %}
+
+{% block title %}Appointments | LifeLink Hospital{% endblock %}
+
+{% block page_title %}Outpatient & Donor Appointments{% endblock %}
+
+{% block content %}
+<style>
+    .appointments-container {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+    }
+    .data-card {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .data-table th {
+        padding: 12px;
+        color: #777;
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 2px solid #eee;
+    }
+    .data-table td {
+        padding: 15px 12px;
+        border-bottom: 1px solid #eee;
+        color: #555;
+        font-size: 14px;
+    }
+    .badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+    .badge-blue { background: #0f52ba; }
+    .badge-green { background: #28a745; }
+    .badge-red { background: #e53935; }
+    
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #444;
+        font-size: 14px;
+    }
+    .form-control-custom {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.3s;
+    }
+    .form-control-custom:focus {
+        border-color: #0f52ba;
+    }
+    .btn-submit {
+        background: #0f52ba;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 10px;
+        transition: background 0.3s;
+    }
+    .btn-submit:hover {
+        background: #0d4bb3;
+    }
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 5px;
+    }
+    .btn-complete { background: #2E7D32; }
+    .btn-cancel { background: #E53935; }
+</style>
+
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for msg in messages %}
+        <div style="padding: 15px; border-radius: 8px; background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; margin-bottom: 10px;">
+            {{ msg }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="appointments-container">
+    <div class="data-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Doctor</th>
+                    <th>Date & Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td><strong>{{ appt.patient_name }}</strong></td>
+                    <td>{{ appt.doctor.name }}</td>
+                    <td>{{ appt.date }} at {{ appt.time }}</td>
+                    <td>{{ appt.reason }}</td>
+                    <td>
+                        {% if appt.status == "Scheduled" %}
+                        <span class="badge badge-blue">{{ appt.status }}</span>
+                        {% elif appt.status == "Completed" %}
+                        <span class="badge badge-green">{{ appt.status }}</span>
+                        {% else %}
+                        <span class="badge badge-red">{{ appt.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if appt.status == "Scheduled" %}
+                        <a href="{% url 'hospital:complete_appointment' appt.id %}" class="action-btn btn-complete">Complete</a>
+                        <a href="{% url 'hospital:cancel_appointment' appt.id %}" class="action-btn btn-cancel">Cancel</a>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: #999; padding: 30px;">No appointments found. Use the form to book one.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="data-card">
+        <h3 style="margin-bottom: 20px; color: #333; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Book Appointment</h3>
+        <form method="POST" action="{% url 'hospital:book_appointment' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Patient Name</label>
+                <input type="text" name="patient_name" placeholder="Patient full name" class="form-control-custom" required>
+            </div>
+            <div class="form-group">
+                <label>Assigned Doctor</label>
+                <select name="doctor_id" class="form-control-custom" required>
+                    <option value="" disabled selected>Select doctor...</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.specialty|default:doc.department }})</option>
+                    {% empty %}
+                        <option value="" disabled>No doctors registered in hospital</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Appointment Date</label>
+                <input type="date" name="date" class="form-control-custom" required>
+            </div>
+            <div class="form-group">
+                <label>Appointment Time</label>
+                <input type="time" name="time" class="form-control-custom" required>
+            </div>
+            <div class="form-group">
+                <label>Reason / Department</label>
+                <input type="text" name="reason" placeholder="e.g. Pre-transplant check" class="form-control-custom" required>
+            </div>
+            <button type="submit" class="btn-submit">Schedule Appointment</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

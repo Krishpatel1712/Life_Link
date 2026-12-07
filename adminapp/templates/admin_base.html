@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>{% block title %}LifeLink Admin{% endblock %}</title>
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+
+display:flex;
+
+background:#eef4fb;
+
+}
+
+/* Sidebar */
+
+.sidebar{
+
+width:250px;
+
+height:100vh;
+
+background:linear-gradient(180deg,#0A4FA8,#7dd795,#23A6D5);
+
+position:fixed;
+
+left:0;
+
+top:0;
+
+color:white;
+
+padding-top:30px;
+
+padding-bottom:40px;
+
+overflow-y:auto;
+
+overflow-x:hidden;
+
+scrollbar-width:thin;
+
+scrollbar-color:rgba(255,255,255,.3) transparent;
+
+}
+.logo{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+padding-bottom:25px;
+margin-bottom:25px;
+border-bottom:1px solid rgba(255,255,255,.2);
+}
+
+.logo-icon{
+
+width:60px;
+
+height:60px;
+
+background:white;
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+}
+
+.logo-icon i{
+
+font-size:30px;
+
+color:#1565C0;
+
+animation:beat 1s infinite;
+
+}
+
+.logo h2{
+
+font-size:30px;
+
+margin:0;
+
+}
+
+.logo p{
+
+font-size:14px;
+
+opacity:.8;
+
+margin-top:3px;
+
+}
+
+@keyframes beat{
+
+0%{transform:scale(1);}
+
+50%{transform:scale(1.2);}
+
+100%{transform:scale(1);}
+
+}
+.sidebar a{
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+padding:16px 28px;
+
+margin:8px 15px;
+
+border-radius:12px;
+
+color:white;
+
+text-decoration:none;
+
+transition:.35s;
+
+font-size:17px;
+
+}
+
+.sidebar a:hover{
+
+background:rgba(255,255,255,.18);
+
+transform:translateX(8px);
+
+}
+
+.sidebar a i{
+
+font-size:20px;
+
+width:25px;
+
+}
+
+/* Main */
+
+.main{
+
+margin-left:250px;
+
+width:calc(100% - 250px);
+
+min-height:100vh;
+
+overflow-y:auto;
+
+}
+
+/* Top */
+
+.topbar{
+
+height:75px;
+
+background:white;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:0 35px;
+
+box-shadow:0 5px 20px rgba(0,0,0,.08);
+
+position:sticky;
+
+top:0;
+
+z-index:100;
+
+}
+
+.profile{
+
+display:flex;
+
+align-items:center;
+
+gap:18px;
+
+}
+
+.profile img{
+
+width:45px;
+
+height:45px;
+
+border-radius:50%;
+
+border:3px solid #1565C0;
+
+}
+
+.profile i{
+
+font-size:22px;
+
+cursor:pointer;
+
+color:#1565C0;
+
+}
+
+/* Content */
+
+.content{
+
+padding:35px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+
+<div class="logo-icon">
+<i class="fa-solid fa-heart-pulse"></i>
+</div>
+
+<div>
+
+<h2>LifeLink</h2>
+
+<p>Save Lives</p>
+
+</div>
+
+</div>
+
+
+
+
+<a href="{% url 'admin:dashboard' %}">
+    <i class="fa-solid fa-chart-line"></i>
+    Dashboard
+</a>
+
+<a href="{% url 'admin:hospital_list' %}">
+    <i class="fa-solid fa-hospital"></i>
+    Hospitals
+</a>
+
+<a href="{% url 'admin:hospital_requests_list' %}">
+    <i class="fa-solid fa-building-circle-check"></i>
+    Hospital Requests
+</a>
+
+<a href="{% url 'admin:doctor_list' %}">
+    <i class="fa-solid fa-user-doctor"></i>
+    Doctors
+</a>
+
+<a href="{% url 'admin:organ_list' %}">
+    <i class="fa-solid fa-heart-circle-check"></i>
+    Organs
+</a>
+
+<a href="{% url 'admin:donor_list' %}">
+    <i class="fa-solid fa-hand-holding-heart"></i>
+    Donors
+</a>
+
+<a href="{% url 'admin:recipient_list' %}">
+    <i class="fa-solid fa-user-injured"></i>
+    Recipients
+</a>
+
+<a href="{% url 'admin:certificate_dashboard' %}">
+    <i class="fa-solid fa-award"></i>
+    Certificates
+</a>
+
+<a href="{% url 'admin:doctor_test_case' %}">
+    <i class="fa-solid fa-microscope"></i>
+    Doctor ML Test Case
+</a>
+
+<a href="{% url 'home' %}">
+    <i class="fa-solid fa-globe"></i>
+    Public Site
+</a>
+
+<a href="{% url 'admin:contact_list' %}">
+
+<i class="fa-solid fa-envelope"></i>
+
+Contact
+
+</a>
+
+<a href="{% url 'admin:logout' %}">
+
+<i class="fa-solid fa-arrow-right-from-bracket"></i>
+
+Logout
+
+</a>
+
+</div>
+
+<div class="main">
+
+<div class="topbar">
+
+<h2>
+
+{% block page_title %}
+
+Dashboard
+
+{% endblock %}
+
+</h2>
+
+<div class="profile">
+
+<i class="fa-regular fa-bell"></i>
+
+<img src="https://i.pravatar.cc/150?img=12">
+
+<div>
+
+<strong>Administrator</strong>
+
+<br>
+
+</div>
+
+</div>
+</div>
+
+<div class="content">
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

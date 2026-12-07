@@ -1,0 +1,429 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}
+Add Hospital
+{% endblock %}
+
+{% block page_title %}
+Add Hospital
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+
+background:#eef4fb;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+min-height:100vh;
+
+padding:40px;
+
+}
+
+.container{
+
+width:1200px;
+
+display:grid;
+
+grid-template-columns:45% 55%;
+
+background:white;
+
+border-radius:20px;
+
+overflow:hidden;
+
+box-shadow:0 15px 40px rgba(0,0,0,.15);
+
+}
+
+.left{
+
+background:linear-gradient(135deg,#0F4C81,#1E88E5);
+
+color:white;
+
+padding:50px;
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+}
+
+.left i{
+
+font-size:80px;
+
+margin-bottom:30px;
+
+}
+
+.left h1{
+
+font-size:38px;
+
+margin-bottom:20px;
+
+}
+
+.left p{
+
+font-size:18px;
+
+line-height:1.8;
+
+}
+
+.right{
+
+padding:45px;
+
+}
+
+.right h2{
+
+color:#0F4C81;
+
+margin-bottom:30px;
+
+}
+
+.form-group{
+
+margin-bottom:18px;
+
+}
+
+.form-group label{
+
+display:block;
+
+font-weight:600;
+
+margin-bottom:8px;
+
+color:#333;
+
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select{
+
+width:100%;
+
+padding:13px;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+outline:none;
+
+font-size:15px;
+
+transition:.3s;
+
+background: white;
+
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus{
+
+border-color:#1565C0;
+
+box-shadow:0 0 10px rgba(21,101,192,.2);
+
+}
+
+textarea{
+
+height:120px;
+
+resize:none;
+
+}
+
+.row{
+
+display:grid;
+
+grid-template-columns:1fr 1fr;
+
+gap:15px;
+
+}
+
+button{
+
+width:100%;
+
+padding:15px;
+
+border:none;
+
+background:#1565C0;
+
+color:white;
+
+font-size:17px;
+
+border-radius:10px;
+
+cursor:pointer;
+
+transition:.3s;
+
+margin-top:10px;
+
+}
+
+button:hover{
+
+background:#0F4C81;
+
+}
+
+</style>
+
+
+
+<div class="container">
+
+<div class="left">
+
+<i class="fa-solid fa-hospital"></i>
+
+<h1>Add Hospital</h1>
+
+<p>
+
+Fill in the hospital details below.
+
+After clicking Save, the hospital will automatically appear on your Hospital Management page.
+
+</p>
+
+</div>
+
+<div class="right">
+
+<h2>
+
+{% if edit %}
+
+Update Hospital
+
+{% else %}
+
+Hospital Information
+
+{% endif %}
+
+</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+{% if form.errors %}
+<div class="form-group" style="padding: 15px; background: #ffebee; color: #c62828; border-radius: 10px; border: 1px solid #ffcdd2; margin-bottom: 20px;">
+    <strong>Please correct the following errors:</strong>
+    <ul style="margin-left: 20px; margin-top: 5px;">
+        {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+                <li>{{ field|title }}: {{ error }}</li>
+            {% endfor %}
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="form-group">
+
+<label>Hospital Name</label>
+
+{{ form.name }}
+
+</div>
+
+<div class="form-group">
+
+<label>Slug</label>
+
+{{ form.slug }}
+
+</div>
+
+<div class="form-group">
+
+<label>Hospital Image</label>
+
+{{ form.image }}
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>City</label>
+
+{{ form.city }}
+
+</div>
+
+<div class="form-group">
+
+<label>State</label>
+
+{{ form.state }}
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>Address</label>
+
+{{ form.address }}
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Phone</label>
+
+{{ form.phone }}
+
+</div>
+
+<div class="form-group">
+
+<label>Email</label>
+
+{{ form.email }}
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>Website</label>
+
+{{ form.website }}
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Rating</label>
+
+{{ form.rating }}
+
+</div>
+
+<div class="form-group">
+
+<label>Established</label>
+
+{{ form.established }}
+
+</div>
+
+</div>
+
+<div class="row">
+
+<div class="form-group">
+
+<label>Total Beds</label>
+
+{{ form.total_beds }}
+
+</div>
+
+<div class="form-group">
+
+<label>Available Beds</label>
+
+{{ form.available_beds }}
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<label>Emergency Available</label>
+
+{{ form.emergency }}
+
+</div>
+
+<div class="form-group">
+
+<label>Status</label>
+
+{{ form.status }}
+
+</div>
+
+<div class="form-group">
+
+<label>Description</label>
+
+{{ form.description }}
+
+</div>
+
+<button type="submit">
+
+<i class="fa-solid fa-floppy-disk"></i>
+
+{% if edit %}
+
+Update Hospital
+
+{% else %}
+
+Save Hospital
+
+{% endif %}
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+{% endblock %}

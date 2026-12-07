@@ -1,0 +1,233 @@
+{% extends 'lifelink/base.html' %}
+{% load static %}
+
+{% block title %}LifeChain | Hospital Admin Dashboard{% endblock %}
+
+{% block hero %}
+<!-- No standard hero on dashboard page to save space and look clinical, but let's put a custom compact hero -->
+<div class="hero-wrapper" style="height: 120px; margin-bottom: 20px;">
+    <div class="hero-bg" style="background-image: url('{% static 'images/hospital_hero_bg.jpg' %}');"></div>
+    <div class="container hero-container">
+        <div class="row align-items-center text-white">
+            <div class="col-md-8 hero-left">
+                <h2 class="mb-1"><i class="fa-solid fa-chart-line text-success me-2"></i>{{ hospital.name }} Panel</h2>
+                <p class="lead small mb-0">Management Desk for available organ stock and active transit orders.</p>
+            </div>
+            <div class="col-md-4 text-end hero-right d-none d-md-block">
+                <span class="badge bg-success-subtle text-success p-2 fs-6 border border-success"><i class="fa-solid fa-building-circle-check"></i> Connected Node</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <div class="row g-4 scroll-reveal">
+        <!-- Left Column: Organ stock count editor -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 bg-white mb-4">
+                <h3 class="text-primary mb-3"><i class="fa-solid fa-boxes-stacked text-success me-2"></i>Organ Stocks Registry</h3>
+                <p class="text-muted small">Update available organ counts here. These figures update instantly in the public partner hospitals directory and match queries.</p>
+                
+                <hr class="my-3">
+
+                {% for ho in hospital_organs %}
+                    <div class="p-3 mb-2 rounded border border-light bg-light d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0 text-dark">{{ ho.organ.name }}</h6>
+                            <span class="text-muted small">Current Public Stock: <strong>{{ ho.count }}</strong></span>
+                        </div>
+                        
+                        <!-- Stock Update Form -->
+                        <form method="POST" class="d-flex align-items-center gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_stock">
+                            <input type="hidden" name="organ_id" value="{{ ho.organ.id }}">
+                            <input type="number" class="form-control form-control-sm form-control-custom text-center" name="count" value="{{ ho.count }}" min="0" max="99" style="width: 70px;" required>
+                            <button type="submit" class="btn btn-sm btn-primary-custom px-3"><i class="fa-solid fa-floppy-disk"></i></button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p class="text-muted text-center my-3">No organs registry records registered.</p>
+                {% endfor %}
+            </div>
+
+            <!-- Profile Info Card -->
+            <div class="glass-card p-4 bg-white">
+                <h4 class="text-dark mb-3"><i class="fa-solid fa-hospital-user text-primary me-2"></i>Medical Center Profile</h4>
+                <p class="mb-2"><i class="fa-solid fa-location-pin text-primary me-2"></i>{{ hospital.address }}</p>
+                <p class="mb-2"><i class="fa-solid fa-city text-primary me-2"></i><strong>Zone:</strong> {{ hospital.city }}</p>
+                <p class="mb-0"><i class="fa-solid fa-phone text-primary me-2"></i><strong>Contact:</strong> {{ hospital.contact_number }}</p>
+            </div>
+        </div>
+
+        <!-- Right Column: Transplants / Orders list -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4 bg-white h-100">
+                <h3 class="text-primary mb-3"><i class="fa-solid fa-truck-moving text-success me-2"></i>Active Transports Management</h3>
+                <p class="text-muted small">Manage surgical preparation, extraction packing, and transit logistics routes for requested organs.</p>
+                
+                <hr class="my-3">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border border-light">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tracking ID</th>
+                                <th>Organ</th>
+                                <th>Recipient</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <strong class="text-primary">{{ order.tracking_id }}</strong>
+                                        <span class="text-muted small d-block">{{ order.created_at|date:"d M H:i" }}</span>
+                                    </td>
+                                    <td><strong>{{ order.organ_name }}</strong></td>
+                                    <td>
+                                        <span class="text-dark">{{ order.patient_name }}</span>
+                                        <span class="badge bg-light text-muted border small d-block">{{ order.patient_blood_group }}</span>
+                                    </td>
+                                    <td>
+                                        {% if order.status == 'Order Placed' %}
+                                            <span class="badge bg-primary">Order Placed</span>
+                                        {% elif order.status == 'Surgical Prep' %}
+                                            <span class="badge bg-info">Surgical Prep</span>
+                                        {% elif order.status == 'In Transit' %}
+                                            <span class="badge bg-warning">In Transit</span>
+                                        {% elif order.status == 'Delivered' %}
+                                            <span class="badge bg-success">Delivered</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <!-- Actions trigger modal or popover for updates -->
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#updateOrderCollapse-{{ order.id }}" aria-expanded="false">
+                                            <i class="fa-solid fa-pen-to-square"></i> Update
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Collapsible update status form -->
+                                <tr class="collapse border-0 bg-light" id="updateOrderCollapse-{{ order.id }}">
+                                    <td colspan="5" class="p-3 bg-light">
+                                        <form method="POST" class="row g-2 align-items-center">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="update_order">
+                                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                                            
+                                            <div class="col-md-4">
+                                                <select class="form-select form-select-sm form-control-custom" name="status" required>
+                                                    <option value="Order Placed" {% if order.status == 'Order Placed' %}selected{% endif %}>Order Placed</option>
+                                                    <option value="Surgical Prep" {% if order.status == 'Surgical Prep' %}selected{% endif %}>Surgical Prep</option>
+                                                    <option value="In Transit" {% if order.status == 'In Transit' %}selected{% endif %}>In Transit</option>
+                                                    <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="text" class="form-control form-control-sm form-control-custom" name="current_location" value="{{ order.current_location }}" placeholder="Current route location..." required>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button type="submit" class="btn btn-sm btn-success w-100"><i class="fa-solid fa-check"></i> Save Details</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No active organ orders placed yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Donor Pledges & Certificate Issuance Card -->
+            <div class="glass-card p-4 bg-white mt-4">
+                <h3 class="text-primary mb-3"><i class="fa-solid fa-award text-warning me-2"></i>Registered Donors & Certificate Desk</h3>
+                <p class="text-muted small">Verify organ pledges and issue official <strong>Donation IDs & Certificates</strong> for donors registered in your zone.</p>
+                
+                <hr class="my-3">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border border-light">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Donor Name</th>
+                                <th>Organ Pledged</th>
+                                <th>Contact & City</th>
+                                <th>Donation ID / Status</th>
+                                <th class="text-end">Certificate Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in donations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ reg.name }}</strong>
+                                        <span class="text-muted small d-block">{{ reg.gender }}, {{ reg.age }} yrs ({{ reg.blood_group }})</span>
+                                    </td>
+                                    <td><span class="badge bg-primary">{{ reg.organ_name }}</span></td>
+                                    <td>
+                                        <span class="text-dark small d-block"><i class="fa-solid fa-phone me-1"></i>{{ reg.phone }}</span>
+                                        <span class="text-muted extra-small"><i class="fa-solid fa-location-dot me-1"></i>{{ reg.city|default:"Ahmedabad" }}</span>
+                                    </td>
+                                    <td>
+                                        {% if reg.is_certificate_issued %}
+                                            <span class="badge bg-success"><i class="fa-solid fa-certificate me-1"></i>{{ reg.donation_id }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i>Pending ID</span>
+                                            <span class="text-muted extra-small d-block">{{ reg.donation_id }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-warning text-dark fw-semibold" data-bs-toggle="collapse" data-bs-target="#issueCertCollapse-{{ reg.id }}" aria-expanded="false">
+                                            <i class="fa-solid fa-award me-1"></i> Issue / Edit Certificate
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Collapsible issue certificate form -->
+                                <tr class="collapse border-0 bg-light" id="issueCertCollapse-{{ reg.id }}">
+                                    <td colspan="5" class="p-3 bg-light">
+                                        <form method="POST" action="{% url 'issue_donation_id' %}" class="row g-2 align-items-center">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="registration_id" value="{{ reg.id }}">
+                                            
+                                            <div class="col-md-3">
+                                                <label class="form-label extra-small text-muted mb-1">Approve Certificate?</label>
+                                                <select class="form-select form-select-sm" name="decision" required>
+                                                    <option value="Yes" {% if reg.is_certificate_issued %}selected{% endif %}>Yes (Approve & Issue)</option>
+                                                    <option value="No" {% if not reg.is_certificate_issued %}selected{% endif %}>No (Reject Certificate)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label extra-small text-muted mb-1">Donation ID</label>
+                                                <input type="text" class="form-control form-control-sm" name="custom_donation_id" value="{{ reg.donation_id|default:'' }}" placeholder="LL-DONOR-0001">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label extra-small text-muted mb-1">Issuing Hospital</label>
+                                                <input type="text" class="form-control form-control-sm" name="issuing_authority" value="{{ hospital.name }}" placeholder="Hospital Name">
+                                            </div>
+                                            <div class="col-md-2 mt-3">
+                                                <button type="submit" class="btn btn-sm btn-success w-100 fw-semibold"><i class="fa-solid fa-floppy-disk me-1"></i> Save</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No donor registrations logged yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load static %}
+
+{% block title %}Doctor Details{% endblock %}
+{% block page_title %}Doctor Details{% endblock %}
+
+{% block content %}
+
+<div class="doctor-profile">
+
+    <div class="photo">
+        {% if doctor.photo %}
+            <img src="{% if 'doctor_' in doctor.photo.name %}/static/images/{{ doctor.photo.name }}{% else %}{{ doctor.photo.url }}{% endif %}" alt="{{ doctor.name }}" onerror="this.onerror=null; this.src='/static/images/doctor_1.jpg';">
+        {% else %}
+            <img src="{% static 'images/doctor_1.jpg' %}" alt="{{ doctor.name }}">
+        {% endif %}
+    </div>
+
+    <div class="info">
+        <h1>{{ doctor.name }}</h1>
+        <p><i class="fa-solid fa-user-doctor"></i> {{ doctor.department }}</p>
+        <p><i class="fa-solid fa-hospital"></i> {{ doctor.hospital.name }}</p>
+        <p><i class="fa-solid fa-award"></i> {{ doctor.qualification }}</p>
+        <p><i class="fa-solid fa-briefcase"></i> {{ doctor.experience }} Years Experience</p>
+        <p><i class="fa-solid fa-phone"></i> {{ doctor.phone }}</p>
+        <p><i class="fa-solid fa-envelope"></i> {{ doctor.email }}</p>
+
+        <div class="actions">
+            <a href="{% url 'admin:edit_doctor' doctor.id %}" class="btn edit">Edit</a>
+            <a href="{% url 'admin:doctor_list' %}" class="btn back">Back to List</a>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.doctor-profile{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.1);
+    display:grid;
+    grid-template-columns:350px 1fr;
+}
+.photo img{width:100%;height:100%;object-fit:cover;min-height:400px;}
+.info{padding:40px;}
+.info h1{color:#1565C0;margin-bottom:20px;font-size:32px;}
+.info p{margin:12px 0;color:#555;font-size:16px;}
+.info i{width:25px;color:#1565C0;}
+.actions{margin-top:30px;display:flex;gap:15px;}
+.btn{padding:12px 25px;border-radius:10px;text-decoration:none;color:white;font-weight:600;}
+.edit{background:#2E7D32;}
+.back{background:#1565C0;}
+</style>
+
+{% endblock %}

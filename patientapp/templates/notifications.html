@@ -1,0 +1,67 @@
+{% extends 'patientapp/patient_base.html' %}
+{% load static %}
+
+{% block patient_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="text-primary mb-0"><i class="fa-solid fa-bell text-warning me-2"></i>Notification Center</h3>
+        
+        {% if notifications.exists %}
+            <div class="d-flex gap-2">
+                <form method="POST" action="{% url 'patient:notifications' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="mark_all_read">
+                    <button type="submit" class="btn btn-sm btn-secondary-custom"><i class="fa-solid fa-eye-slash me-1"></i> Mark Read</button>
+                </form>
+                
+                <form method="POST" action="{% url 'patient:notifications' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="clear_all">
+                    <button type="submit" class="btn btn-sm btn-danger px-3 py-2 rounded border border-danger bg-danger text-white"><i class="fa-solid fa-trash me-1"></i> Clear All</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+    
+    <p class="text-muted small">Stay updated on transplant matching parameters, checkup schedule statuses, and medical panel assessments.</p>
+    
+    <hr class="my-3">
+    
+    {% for note in notifications %}
+        <div class="p-3 mb-3 rounded border border-light d-flex align-items-start gap-3 {% if not note.is_read %}bg-light border-primary-subtle border-start border-4{% else %}bg-white{% endif %}" style="transition: var(--transition-smooth);">
+            <div class="mt-1">
+                {% if not note.is_read %}
+                    <i class="fa-solid fa-envelope text-primary fs-5"></i>
+                {% else %}
+                    <i class="fa-regular fa-envelope-open text-muted fs-5"></i>
+                {% endif %}
+            </div>
+            
+            <div class="flex-grow-1">
+                <p class="mb-1 text-dark {% if not note.is_read %}font-weight-bold{% endif %}">{{ note.message }}</p>
+                <span class="text-muted extra-small"><i class="fa-regular fa-clock me-1"></i>{{ note.created_at|date:"d M Y, H:i" }}</span>
+            </div>
+            
+            {% if not note.is_read %}
+                <div>
+                    <span class="badge bg-primary text-white">New</span>
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-bell-slash fa-3x text-muted opacity-30 mb-3"></i>
+            <p class="text-muted mb-0">Your notification inbox is currently empty.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+.extra-small {
+    font-size: 0.75rem;
+}
+.font-weight-bold {
+    font-weight: 600;
+}
+</style>
+{% endblock %}

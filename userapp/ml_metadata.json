@@ -1,0 +1,41 @@
+{
+  "data_type": "SYNTHETIC (computer-generated)",
+  "medical_disclaimer": "These predictions are EXPERIMENTAL. This model was trained on synthetic data and has NOT been clinically validated. Do NOT use these results as a substitute for professional medical advice.",
+  "model_type": "Random Forest Classifier (scikit-learn)",
+  "n_estimators": 100,
+  "n_samples": 3000,
+  "train_test_split": "80/20 stratified",
+  "accuracy_pct": 94.0,
+  "precision_pct": 89.82,
+  "recall_pct": 88.76,
+  "f1_score_pct": 89.29,
+  "roc_auc_pct": 94.42,
+  "cv_mean_accuracy_pct": 94.2,
+  "cv_std_pct": 0.94,
+  "confusion_matrix": [
+    [
+      414,
+      17
+    ],
+    [
+      19,
+      150
+    ]
+  ],
+  "feature_importances": {
+    "Donor Age": 0.0442,
+    "Recipient Age": 0.053,
+    "Age Difference": 0.1358,
+    "Donor BG Code": 0.0594,
+    "Recipient BG Code": 0.0864,
+    "ABO Compatible Flag": 0.373,
+    "Same City Flag": 0.007,
+    "Medical Urgency Tier": 0.0124,
+    "Waiting List Days": 0.0478,
+    "Cold Ischemia Hours": 0.0808,
+    "Organ Type Code": 0.1001
+  },
+  "survival_model_type": "Logistic Regression (scikit-learn)",
+  "survival_accuracy_pct": 66.17,
+  "survival_roc_auc_pct": 66.61
+}

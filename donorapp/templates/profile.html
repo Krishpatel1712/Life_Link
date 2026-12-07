@@ -1,0 +1,111 @@
+{% extends 'donorapp/donor_base.html' %}
+{% load static %}
+
+{% block donor_content %}
+<div class="glass-card p-4 bg-white shadow-sm">
+    <h3 class="text-primary mb-3"><i class="fa-solid fa-user-gear text-success me-2"></i>My Profile Details</h3>
+    <p class="text-muted small">Update your clinical parameters, contact info, and matching attributes here. Accuracy is critical for appropriate organ match scoring.</p>
+    
+    <hr class="my-3">
+    
+    <form method="POST" enctype="multipart/form-data" action="{% url 'donor:profile' %}">
+        {% csrf_token %}
+        
+        <div class="row">
+            <!-- Profile Photo Upload Mockup -->
+            <div class="col-md-3 text-center mb-4 border-end border-light">
+                <label class="form-label font-weight-bold d-block mb-3">Profile Photo</label>
+                <div class="mb-3">
+                    {% if profile.photo %}
+                        <img src="{{ profile.photo.url }}" class="rounded-circle border border-light shadow-sm" style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; font-size: 3rem; font-weight: 700;">
+                            {{ profile.user.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="input-group input-group-sm">
+                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                </div>
+                <small class="text-muted d-block mt-2">Format: JPG, PNG. Max: 2MB.</small>
+            </div>
+            
+            <!-- Demographic Parameters -->
+            <div class="col-md-9">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="full_name" class="form-label font-weight-bold">Full Legal Name</label>
+                        <input type="text" class="form-control form-control-custom" id="full_name" name="full_name" value="{{ profile.full_name|default:'' }}" placeholder="E.g., Rahul Patel" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label font-weight-bold">Phone Number</label>
+                        <input type="tel" class="form-control form-control-custom" id="phone" name="phone" value="{{ profile.phone|default:'' }}" placeholder="+91 99887 76655" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="age" class="form-label font-weight-bold">Age (Years)</label>
+                        <input type="number" class="form-control form-control-custom" id="age" name="age" value="{{ profile.age|default:'' }}" min="18" max="100" required>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="weight" class="form-label font-weight-bold">Weight (Kg)</label>
+                        <input type="number" class="form-control form-control-custom" id="weight" name="weight" value="{{ profile.weight|default:'' }}" min="30" max="250" placeholder="E.g., 70" required>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="gender" class="form-label font-weight-bold">Gender</label>
+                        <select class="form-select form-control-custom" id="gender" name="gender" required>
+                            <option value="" disabled>Select gender...</option>
+                            <option value="Male" {% if profile.gender == "Male" %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if profile.gender == "Female" %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if profile.gender == "Other" %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="blood_group" class="form-label font-weight-bold">Blood Group</label>
+                        <select class="form-select form-control-custom" id="blood_group" name="blood_group" required>
+                            <option value="" disabled>Select blood group...</option>
+                            <option value="A+" {% if profile.blood_group == "A+" %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if profile.blood_group == "A-" %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if profile.blood_group == "B+" %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if profile.blood_group == "B-" %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if profile.blood_group == "AB+" %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if profile.blood_group == "AB-" %}selected{% endif %}>AB-</option>
+                            <option value="O+" {% if profile.blood_group == "O+" %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if profile.blood_group == "O-" %}selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="city" class="form-label font-weight-bold">Resident City</label>
+                        <select class="form-select form-control-custom" id="city" name="city" required>
+                            <option value="" disabled>Select city...</option>
+                            <option value="Mumbai" {% if profile.city == "Mumbai" %}selected{% endif %}>Mumbai</option>
+                            <option value="Delhi" {% if profile.city == "Delhi" %}selected{% endif %}>Delhi</option>
+                            <option value="Bangalore" {% if profile.city == "Bangalore" %}selected{% endif %}>Bangalore</option>
+                            <option value="Ahmedabad" {% if profile.city == "Ahmedabad" %}selected{% endif %}>Ahmedabad</option>
+                            <option value="Vadodara" {% if profile.city == "Vadodara" %}selected{% endif %}>Vadodara</option>
+                            <option value="Pune" {% if profile.city == "Pune" %}selected{% endif %}>Pune</option>
+                            <option value="Chennai" {% if profile.city == "Chennai" %}selected{% endif %}>Chennai</option>
+                            <option value="Hyderabad" {% if profile.city == "Hyderabad" %}selected{% endif %}>Hyderabad</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="medical_history" class="form-label font-weight-bold">Clinical History & Pre-existing Conditions</label>
+                    <textarea class="form-control form-control-custom" id="medical_history" name="medical_history" rows="4" placeholder="Detail any prior surgeries, chronic illnesses (e.g. Diabetes, Hypertension), or active prescriptions here. Write 'None' if clear.">{{ profile.medical_history|default:'' }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary-custom w-100 py-3"><i class="fa-solid fa-floppy-disk me-2"></i> Save Profile Details</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
